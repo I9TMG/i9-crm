@@ -1,0 +1,50 @@
+/* Estilos específicos do módulo dashboard */
+.dash-head { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+.dash-head .tabs { border-bottom: 0; margin-bottom: -1px; }
+.dash-head > .row { padding-bottom: 6px; }
+
+.dash-kpis { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.dash-kpi .lbl span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-kpi .val { font-size: 20px; }
+.dash-kpi .foot { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-kpi.click, .dash-st.click, .dash-mini.click { cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.dash-kpi.click:hover, .dash-st.click:hover, .dash-mini.click:hover { border-color: #B9CDD8; box-shadow: 0 2px 8px rgba(1, 61, 89, .08); }
+
+.dash-alertas { border-left: 3px solid var(--orange); }
+.dash-alertas .card-b { padding: 12px 16px; }
+.dash-alerta-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 4px 16px; max-height: 136px; overflow: auto; margin-top: 10px; }
+.dash-alerta { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; cursor: pointer; padding: 2px 4px; border-radius: 4px; }
+.dash-alerta:hover { background: var(--navy-softer); }
+.dash-alerta .dot { margin-top: 5px; }
+
+.dash-bars { display: flex; flex-direction: column; gap: 4px; }
+.dash-bar { display: flex; align-items: center; gap: 10px; font-size: 12.3px; padding: 3px 4px; border-radius: 4px; }
+.dash-bar.click { cursor: pointer; }
+.dash-bar.click:hover { background: var(--navy-softer); }
+.dash-bar .trk { flex: 1; height: 10px; background: var(--line-2); border-radius: 3px; overflow: hidden; min-width: 40px; }
+.dash-bar .trk i { display: block; height: 100%; border-radius: 3px; }
+
+.dash-faixa { padding: 5px 4px; border-radius: 4px; cursor: pointer; }
+.dash-faixa:hover { background: var(--navy-softer); }
+
+.dash-status { gap: 10px; }
+.dash-st { padding: 10px 16px; min-width: 112px; border-left: 3px solid var(--navy-2); }
+.dash-st b { font-size: 20px; }
+.dash-st.total { background: var(--navy); color: #fff; border-left-color: var(--orange); }
+.dash-st.total .small { opacity: .8; }
+
+.dash-mini { padding: 10px 12px; border: 1px solid var(--line-2); border-radius: var(--radius-sm); background: var(--navy-softer); }
+.dash-mini b { font-size: 20px; color: var(--navy); }
+
+.dash-matriz td.cel { cursor: pointer; }
+.dash-matriz td.cel:hover { background: var(--navy-soft); }
+.dash-matriz td.vazio { color: var(--line); }
+.dash-matriz tfoot td { border-top: 2px solid var(--line); }
+
+@media (max-width: 760px) {
+  .dash-head { align-items: stretch; }
+  .dash-alerta-lista { grid-template-columns: 1fr; }
+}
+.dash-sub { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; min-height: 34px; }
+.dash-mix .dash-bar { font-size: 12px; }
+.dash-matriz td, .dash-matriz th { white-space: nowrap; }

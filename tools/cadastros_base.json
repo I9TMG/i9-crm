@@ -1,0 +1,2162 @@
+{
+ "listas": [
+  {
+   "id": "segmento_fertilizantes",
+   "tipo": "segmento",
+   "nome": "Fertilizantes",
+   "ordem": 1,
+   "ativo": true,
+   "cor": "#2E5E7E",
+   "margemMeta": 18
+  },
+  {
+   "id": "segmento_mineracao",
+   "tipo": "segmento",
+   "nome": "Mineração",
+   "ordem": 2,
+   "ativo": true,
+   "cor": "#7A5230",
+   "margemMeta": 20
+  },
+  {
+   "id": "segmento_cimenteira",
+   "tipo": "segmento",
+   "nome": "Cimenteira",
+   "ordem": 3,
+   "ativo": true,
+   "cor": "#6B6E75",
+   "margemMeta": 17
+  },
+  {
+   "id": "segmento_graos",
+   "tipo": "segmento",
+   "nome": "Grãos",
+   "ordem": 4,
+   "ativo": true,
+   "cor": "#B8862B",
+   "margemMeta": 16
+  },
+  {
+   "id": "segmento_oleo_e_gas",
+   "tipo": "segmento",
+   "nome": "Óleo e Gás",
+   "ordem": 5,
+   "ativo": true,
+   "cor": "#164B63",
+   "margemMeta": 20
+  },
+  {
+   "id": "segmento_papeleira",
+   "tipo": "segmento",
+   "nome": "Papeleira",
+   "ordem": 6,
+   "ativo": true,
+   "cor": "#4C8C63",
+   "margemMeta": 18
+  },
+  {
+   "id": "segmento_quimica",
+   "tipo": "segmento",
+   "nome": "Quimica",
+   "ordem": 7,
+   "ativo": true,
+   "cor": "#8A5A3C",
+   "margemMeta": 18
+  },
+  {
+   "id": "segmento_trat_agua",
+   "tipo": "segmento",
+   "nome": "Trat. Água",
+   "ordem": 8,
+   "ativo": true,
+   "cor": "#2E7D7A",
+   "margemMeta": 18
+  },
+  {
+   "id": "segmento_locacoes",
+   "tipo": "segmento",
+   "nome": "Locações",
+   "ordem": 9,
+   "ativo": true,
+   "cor": "#B0722A",
+   "margemMeta": 22
+  },
+  {
+   "id": "segmento_outros_industriais",
+   "tipo": "segmento",
+   "nome": "Outros Industriais",
+   "ordem": 10,
+   "ativo": true,
+   "cor": "#8A8A8A",
+   "margemMeta": 18
+  },
+  {
+   "id": "segmento_portos_e_terminais",
+   "tipo": "segmento",
+   "nome": "Portos e Terminais",
+   "ordem": 11,
+   "ativo": true,
+   "cor": "#4A6A8A",
+   "margemMeta": 18
+  },
+  {
+   "id": "origem_indicacao",
+   "tipo": "origem",
+   "nome": "Indicação",
+   "ordem": 1,
+   "ativo": true
+  },
+  {
+   "id": "origem_site_da_i9tmg",
+   "tipo": "origem",
+   "nome": "Site da I9TMG",
+   "ordem": 2,
+   "ativo": true
+  },
+  {
+   "id": "origem_linkedin",
+   "tipo": "origem",
+   "nome": "LinkedIn",
+   "ordem": 3,
+   "ativo": true
+  },
+  {
+   "id": "origem_meta",
+   "tipo": "origem",
+   "nome": "Meta",
+   "ordem": 4,
+   "ativo": true
+  },
+  {
+   "id": "origem_google",
+   "tipo": "origem",
+   "nome": "Google",
+   "ordem": 5,
+   "ativo": true
+  },
+  {
+   "id": "origem_cliente_recorrente",
+   "tipo": "origem",
+   "nome": "Cliente recorrente",
+   "ordem": 6,
+   "ativo": true
+  },
+  {
+   "id": "origem_visita_tecnica",
+   "tipo": "origem",
+   "nome": "Visita técnica",
+   "ordem": 7,
+   "ativo": true
+  },
+  {
+   "id": "origem_feiras_e_congressos",
+   "tipo": "origem",
+   "nome": "Feiras e Congressos",
+   "ordem": 8,
+   "ativo": true
+  },
+  {
+   "id": "origem_outros",
+   "tipo": "origem",
+   "nome": "Outros",
+   "ordem": 9,
+   "ativo": true
+  },
+  {
+   "id": "produto_fabricacao",
+   "tipo": "produto",
+   "nome": "Fabricação",
+   "ordem": 1,
+   "ativo": true
+  },
+  {
+   "id": "produto_obra",
+   "tipo": "produto",
+   "nome": "Obra",
+   "ordem": 2,
+   "ativo": true
+  },
+  {
+   "id": "produto_projeto",
+   "tipo": "produto",
+   "nome": "Projeto",
+   "ordem": 3,
+   "ativo": true
+  },
+  {
+   "id": "produto_capex",
+   "tipo": "produto",
+   "nome": "Capex",
+   "ordem": 4,
+   "ativo": true
+  },
+  {
+   "id": "produto_peca_de_reposicao",
+   "tipo": "produto",
+   "nome": "Peça de Reposição",
+   "ordem": 5,
+   "ativo": true
+  },
+  {
+   "id": "produto_manutencao",
+   "tipo": "produto",
+   "nome": "Manutenção",
+   "ordem": 6,
+   "ativo": true
+  },
+  {
+   "id": "produto_aluguel",
+   "tipo": "produto",
+   "nome": "Aluguel",
+   "ordem": 7,
+   "ativo": true
+  },
+  {
+   "id": "produto_treinamentos",
+   "tipo": "produto",
+   "nome": "Treinamentos",
+   "ordem": 8,
+   "ativo": true
+  },
+  {
+   "id": "produto_mao_de_obra",
+   "tipo": "produto",
+   "nome": "Mão de Obra",
+   "ordem": 9,
+   "ativo": true
+  },
+  {
+   "id": "etapa_entrada_de_lead_e_qualificacao",
+   "tipo": "etapa",
+   "nome": "Entrada de lead e qualificação",
+   "ordem": 1,
+   "ativo": true,
+   "prob": 10
+  },
+  {
+   "id": "etapa_diagnostico_e_visita_tecnica",
+   "tipo": "etapa",
+   "nome": "Diagnóstico e visita técnica",
+   "ordem": 2,
+   "ativo": true,
+   "prob": 20
+  },
+  {
+   "id": "etapa_elaboracao_e_emissao_da_proposta",
+   "tipo": "etapa",
+   "nome": "Elaboração e emissão da proposta",
+   "ordem": 3,
+   "ativo": true,
+   "prob": 35
+  },
+  {
+   "id": "etapa_revisao_tecnica_e_ajustes",
+   "tipo": "etapa",
+   "nome": "Revisão técnica e ajustes",
+   "ordem": 4,
+   "ativo": true,
+   "prob": 45
+  },
+  {
+   "id": "etapa_analise_do_cliente",
+   "tipo": "etapa",
+   "nome": "Análise do cliente",
+   "ordem": 5,
+   "ativo": true,
+   "prob": 65
+  },
+  {
+   "id": "etapa_negociacao_comercial",
+   "tipo": "etapa",
+   "nome": "Negociação comercial",
+   "ordem": 6,
+   "ativo": true,
+   "prob": 80
+  },
+  {
+   "id": "etapa_concluido_aprovado",
+   "tipo": "etapa",
+   "nome": "Concluído Aprovado",
+   "ordem": 7,
+   "ativo": true,
+   "prob": 100
+  },
+  {
+   "id": "etapa_entregue_e_pos_vendas",
+   "tipo": "etapa",
+   "nome": "Entregue e pós-vendas",
+   "ordem": 8,
+   "ativo": true,
+   "prob": 100
+  },
+  {
+   "id": "statusProposta_recebida",
+   "tipo": "statusProposta",
+   "nome": "Recebida",
+   "ordem": 1,
+   "ativo": true,
+   "resultado": "aberta"
+  },
+  {
+   "id": "statusProposta_entregue_enviado",
+   "tipo": "statusProposta",
+   "nome": "Entregue/Enviado",
+   "ordem": 2,
+   "ativo": true,
+   "resultado": "aberta"
+  },
+  {
+   "id": "statusProposta_aprovada",
+   "tipo": "statusProposta",
+   "nome": "Aprovada",
+   "ordem": 3,
+   "ativo": true,
+   "resultado": "ganha"
+  },
+  {
+   "id": "statusProposta_reprovada",
+   "tipo": "statusProposta",
+   "nome": "Reprovada",
+   "ordem": 4,
+   "ativo": true,
+   "resultado": "perdida"
+  },
+  {
+   "id": "statusProposta_declinada",
+   "tipo": "statusProposta",
+   "nome": "Declinada",
+   "ordem": 5,
+   "ativo": true,
+   "resultado": "perdida"
+  },
+  {
+   "id": "statusProposta_cancelada",
+   "tipo": "statusProposta",
+   "nome": "Cancelada",
+   "ordem": 6,
+   "ativo": true,
+   "resultado": "perdida"
+  },
+  {
+   "id": "statusElaboracao_nao_iniciado",
+   "tipo": "statusElaboracao",
+   "nome": "Não iniciado",
+   "ordem": 1,
+   "ativo": true
+  },
+  {
+   "id": "statusElaboracao_em_andamento",
+   "tipo": "statusElaboracao",
+   "nome": "Em andamento",
+   "ordem": 2,
+   "ativo": true
+  },
+  {
+   "id": "statusElaboracao_concluido",
+   "tipo": "statusElaboracao",
+   "nome": "Concluído",
+   "ordem": 3,
+   "ativo": true
+  },
+  {
+   "id": "statusCapex_nao_iniciado",
+   "tipo": "statusCapex",
+   "nome": "Não iniciado",
+   "ordem": 1,
+   "ativo": true
+  },
+  {
+   "id": "statusCapex_em_andamento",
+   "tipo": "statusCapex",
+   "nome": "Em andamento",
+   "ordem": 2,
+   "ativo": true
+  },
+  {
+   "id": "statusCapex_concluido",
+   "tipo": "statusCapex",
+   "nome": "Concluído",
+   "ordem": 3,
+   "ativo": true
+  },
+  {
+   "id": "statusCapex_entregue_enviado",
+   "tipo": "statusCapex",
+   "nome": "Entregue/Enviado",
+   "ordem": 4,
+   "ativo": true
+  },
+  {
+   "id": "statusCapex_declinada",
+   "tipo": "statusCapex",
+   "nome": "Declinada",
+   "ordem": 5,
+   "ativo": true
+  },
+  {
+   "id": "statusCapex_cancelada",
+   "tipo": "statusCapex",
+   "nome": "Cancelada",
+   "ordem": 6,
+   "ativo": true
+  },
+  {
+   "id": "motivoPerda_preco",
+   "tipo": "motivoPerda",
+   "nome": "Preço",
+   "ordem": 1,
+   "ativo": true
+  },
+  {
+   "id": "motivoPerda_prazo",
+   "tipo": "motivoPerda",
+   "nome": "Prazo",
+   "ordem": 2,
+   "ativo": true
+  },
+  {
+   "id": "motivoPerda_escopo_tecnico",
+   "tipo": "motivoPerda",
+   "nome": "Escopo técnico",
+   "ordem": 3,
+   "ativo": true
+  },
+  {
+   "id": "motivoPerda_relacionamento",
+   "tipo": "motivoPerda",
+   "nome": "Relacionamento",
+   "ordem": 4,
+   "ativo": true
+  },
+  {
+   "id": "motivoPerda_projeto_cancelado",
+   "tipo": "motivoPerda",
+   "nome": "Projeto cancelado",
+   "ordem": 5,
+   "ativo": true
+  },
+  {
+   "id": "motivoPerda_sem_resposta",
+   "tipo": "motivoPerda",
+   "nome": "Sem resposta",
+   "ordem": 6,
+   "ativo": true
+  },
+  {
+   "id": "motivoPerda_outro",
+   "tipo": "motivoPerda",
+   "nome": "Outro",
+   "ordem": 7,
+   "ativo": true
+  },
+  {
+   "id": "tipoAtividade_ligacao",
+   "tipo": "tipoAtividade",
+   "nome": "Ligação",
+   "ordem": 1,
+   "ativo": true
+  },
+  {
+   "id": "tipoAtividade_reuniao",
+   "tipo": "tipoAtividade",
+   "nome": "Reunião",
+   "ordem": 2,
+   "ativo": true
+  },
+  {
+   "id": "tipoAtividade_visita_tecnica",
+   "tipo": "tipoAtividade",
+   "nome": "Visita técnica",
+   "ordem": 3,
+   "ativo": true
+  },
+  {
+   "id": "tipoAtividade_visita_comercial",
+   "tipo": "tipoAtividade",
+   "nome": "Visita comercial",
+   "ordem": 4,
+   "ativo": true
+  },
+  {
+   "id": "tipoAtividade_conversa_pessoal",
+   "tipo": "tipoAtividade",
+   "nome": "Conversa pessoal",
+   "ordem": 5,
+   "ativo": true
+  },
+  {
+   "id": "tipoAtividade_conversa_whatsapp",
+   "tipo": "tipoAtividade",
+   "nome": "Conversa WhatsApp",
+   "ordem": 6,
+   "ativo": true
+  },
+  {
+   "id": "tipoAtividade_e_mail",
+   "tipo": "tipoAtividade",
+   "nome": "E-mail",
+   "ordem": 7,
+   "ativo": true
+  },
+  {
+   "id": "tipoAtividade_whatsapp",
+   "tipo": "tipoAtividade",
+   "nome": "WhatsApp",
+   "ordem": 8,
+   "ativo": true
+  },
+  {
+   "id": "tipoAtividade_evento",
+   "tipo": "tipoAtividade",
+   "nome": "Evento",
+   "ordem": 9,
+   "ativo": true
+  },
+  {
+   "id": "tipoAtividade_outro",
+   "tipo": "tipoAtividade",
+   "nome": "Outro",
+   "ordem": 10,
+   "ativo": true
+  },
+  {
+   "id": "tipoVisita_visita_comercial",
+   "tipo": "tipoVisita",
+   "nome": "Visita comercial",
+   "ordem": 1,
+   "ativo": true
+  },
+  {
+   "id": "tipoVisita_visita_tecnica",
+   "tipo": "tipoVisita",
+   "nome": "Visita técnica",
+   "ordem": 2,
+   "ativo": true
+  },
+  {
+   "id": "tipoVisita_contato_via_e_mail",
+   "tipo": "tipoVisita",
+   "nome": "Contato via e-mail",
+   "ordem": 3,
+   "ativo": true
+  },
+  {
+   "id": "tipoVisita_contato_via_whatsapp",
+   "tipo": "tipoVisita",
+   "nome": "Contato via WhatsApp",
+   "ordem": 4,
+   "ativo": true
+  },
+  {
+   "id": "tipoVisita_contato_via_e_mail_whatsapp",
+   "tipo": "tipoVisita",
+   "nome": "Contato via e-mail / WhatsApp",
+   "ordem": 5,
+   "ativo": true
+  },
+  {
+   "id": "tipoVisita_contato_via_linkedin",
+   "tipo": "tipoVisita",
+   "nome": "Contato via LinkedIn",
+   "ordem": 6,
+   "ativo": true
+  },
+  {
+   "id": "tipoVisita_contato_local",
+   "tipo": "tipoVisita",
+   "nome": "Contato local",
+   "ordem": 7,
+   "ativo": true
+  },
+  {
+   "id": "tipoVisita_reuniao_conferencia",
+   "tipo": "tipoVisita",
+   "nome": "Reunião / Conferência",
+   "ordem": 8,
+   "ativo": true
+  },
+  {
+   "id": "tipoVisita_convite",
+   "tipo": "tipoVisita",
+   "nome": "Convite",
+   "ordem": 9,
+   "ativo": true
+  },
+  {
+   "id": "statusProspeccao_a_visitar",
+   "tipo": "statusProspeccao",
+   "nome": "A visitar",
+   "ordem": 1,
+   "ativo": true
+  },
+  {
+   "id": "statusProspeccao_contatado",
+   "tipo": "statusProspeccao",
+   "nome": "Contatado",
+   "ordem": 2,
+   "ativo": true
+  },
+  {
+   "id": "statusProspeccao_visitado",
+   "tipo": "statusProspeccao",
+   "nome": "Visitado",
+   "ordem": 3,
+   "ativo": true
+  },
+  {
+   "id": "statusProspeccao_evoluiu",
+   "tipo": "statusProspeccao",
+   "nome": "Evoluiu",
+   "ordem": 4,
+   "ativo": true
+  },
+  {
+   "id": "statusProspeccao_descartado",
+   "tipo": "statusProspeccao",
+   "nome": "Descartado",
+   "ordem": 5,
+   "ativo": true
+  },
+  {
+   "id": "faixaValor_de_r_0_a_kr_250",
+   "tipo": "faixaValor",
+   "nome": "de R$ 0 a kR$ 250",
+   "ordem": 1,
+   "ativo": true,
+   "min": 0,
+   "max": 250000
+  },
+  {
+   "id": "faixaValor_de_kr_250_a_kr_500",
+   "tipo": "faixaValor",
+   "nome": "de kR$ 250 a kR$ 500",
+   "ordem": 2,
+   "ativo": true,
+   "min": 250000,
+   "max": 500000
+  },
+  {
+   "id": "faixaValor_de_kr_500_a_kr_1_000",
+   "tipo": "faixaValor",
+   "nome": "de kR$ 500 a kR$ 1.000",
+   "ordem": 3,
+   "ativo": true,
+   "min": 500000,
+   "max": 1000000
+  },
+  {
+   "id": "faixaValor_de_kr_1_000_a_kr_5_000",
+   "tipo": "faixaValor",
+   "nome": "de kR$ 1.000 a kR$ 5.000",
+   "ordem": 4,
+   "ativo": true,
+   "min": 1000000,
+   "max": 5000000
+  },
+  {
+   "id": "faixaValor_de_kr_5_000_a_kr_10_000",
+   "tipo": "faixaValor",
+   "nome": "de kR$ 5.000 a kR$ 10.000",
+   "ordem": 5,
+   "ativo": true,
+   "min": 5000000,
+   "max": 10000000
+  },
+  {
+   "id": "faixaValor_de_kr_10_000_a_kr_30_000",
+   "tipo": "faixaValor",
+   "nome": "de kR$ 10.000 a kR$ 30.000",
+   "ordem": 6,
+   "ativo": true,
+   "min": 10000000,
+   "max": 30000000
+  },
+  {
+   "id": "faixaValor_de_kr_30_000_a_kr_50_000",
+   "tipo": "faixaValor",
+   "nome": "de kR$ 30.000 a kR$ 50.000",
+   "ordem": 7,
+   "ativo": true,
+   "min": 30000000,
+   "max": 50000000
+  },
+  {
+   "id": "faixaValor_acima_de_kr_50_000",
+   "tipo": "faixaValor",
+   "nome": "acima de kR$ 50.000",
+   "ordem": 8,
+   "ativo": true,
+   "min": 50000000,
+   "max": null
+  },
+  {
+   "id": "categoriaContrato_guarda_chuva_por_demanda",
+   "tipo": "categoriaContrato",
+   "nome": "Guarda-chuva (por demanda)",
+   "ordem": 1,
+   "ativo": true
+  },
+  {
+   "id": "itemAluguel_peneiramento_de_finos",
+   "tipo": "itemAluguel",
+   "nome": "Peneiramento de Finos",
+   "ordem": 1,
+   "ativo": true
+  },
+  {
+   "id": "itemAluguel_recobrimento",
+   "tipo": "itemAluguel",
+   "nome": "Recobrimento",
+   "ordem": 2,
+   "ativo": true
+  },
+  {
+   "id": "itemAluguel_mistura",
+   "tipo": "itemAluguel",
+   "nome": "Mistura",
+   "ordem": 3,
+   "ativo": true
+  },
+  {
+   "id": "itemAluguel_envase",
+   "tipo": "itemAluguel",
+   "nome": "Envase",
+   "ordem": 4,
+   "ativo": true
+  },
+  {
+   "id": "itemAluguel_sistema_de_peneiramento_movel_por_correia",
+   "tipo": "itemAluguel",
+   "nome": "Sistema de peneiramento móvel por correia",
+   "ordem": 5,
+   "ativo": true
+  },
+  {
+   "id": "itemAluguel_sistema_de_peneiramento_movel_por_elevador",
+   "tipo": "itemAluguel",
+   "nome": "Sistema de peneiramento móvel por elevador",
+   "ordem": 6,
+   "ativo": true
+  },
+  {
+   "id": "itemAluguel_guindaste_120_ton",
+   "tipo": "itemAluguel",
+   "nome": "Guindaste 120 ton",
+   "ordem": 7,
+   "ativo": true
+  },
+  {
+   "id": "itemAluguel_outros",
+   "tipo": "itemAluguel",
+   "nome": "Outros",
+   "ordem": 8,
+   "ativo": true
+  },
+  {
+   "id": "itemManutencao_motoredutor",
+   "tipo": "itemManutencao",
+   "nome": "Motoredutor",
+   "ordem": 1,
+   "ativo": true
+  },
+  {
+   "id": "itemManutencao_mancais",
+   "tipo": "itemManutencao",
+   "nome": "Mancais",
+   "ordem": 2,
+   "ativo": true
+  },
+  {
+   "id": "itemManutencao_troca_de_canecas",
+   "tipo": "itemManutencao",
+   "nome": "Troca de canecas",
+   "ordem": 3,
+   "ativo": true
+  },
+  {
+   "id": "itemManutencao_troca_de_correia",
+   "tipo": "itemManutencao",
+   "nome": "Troca de correia",
+   "ordem": 4,
+   "ativo": true
+  },
+  {
+   "id": "itemManutencao_rolamentos",
+   "tipo": "itemManutencao",
+   "nome": "Rolamentos",
+   "ordem": 5,
+   "ativo": true
+  },
+  {
+   "id": "itemManutencao_telas",
+   "tipo": "itemManutencao",
+   "nome": "Telas",
+   "ordem": 6,
+   "ativo": true
+  },
+  {
+   "id": "itemManutencao_revestimento",
+   "tipo": "itemManutencao",
+   "nome": "Revestimento",
+   "ordem": 7,
+   "ativo": true
+  },
+  {
+   "id": "itemManutencao_alinhamento",
+   "tipo": "itemManutencao",
+   "nome": "Alinhamento",
+   "ordem": 8,
+   "ativo": true
+  },
+  {
+   "id": "itemManutencao_lubrificacao",
+   "tipo": "itemManutencao",
+   "nome": "Lubrificação",
+   "ordem": 9,
+   "ativo": true
+  },
+  {
+   "id": "itemManutencao_outros",
+   "tipo": "itemManutencao",
+   "nome": "Outros",
+   "ordem": 10,
+   "ativo": true
+  },
+  {
+   "id": "tipoProjeto_conceitual",
+   "tipo": "tipoProjeto",
+   "nome": "Conceitual",
+   "ordem": 1,
+   "ativo": true
+  },
+  {
+   "id": "tipoProjeto_basico",
+   "tipo": "tipoProjeto",
+   "nome": "Básico",
+   "ordem": 2,
+   "ativo": true
+  },
+  {
+   "id": "tipoProjeto_executivo",
+   "tipo": "tipoProjeto",
+   "nome": "Executivo",
+   "ordem": 3,
+   "ativo": true
+  },
+  {
+   "id": "tipoFrete_cif",
+   "tipo": "tipoFrete",
+   "nome": "CIF",
+   "ordem": 1,
+   "ativo": true
+  },
+  {
+   "id": "tipoFrete_fob",
+   "tipo": "tipoFrete",
+   "nome": "FOB",
+   "ordem": 2,
+   "ativo": true
+  },
+  {
+   "id": "tipoSede_matriz",
+   "tipo": "tipoSede",
+   "nome": "Matriz",
+   "ordem": 1,
+   "ativo": true
+  },
+  {
+   "id": "tipoSede_planta",
+   "tipo": "tipoSede",
+   "nome": "Planta",
+   "ordem": 2,
+   "ativo": true
+  },
+  {
+   "id": "tipoSede_terminal",
+   "tipo": "tipoSede",
+   "nome": "Terminal",
+   "ordem": 3,
+   "ativo": true
+  },
+  {
+   "id": "tipoSede_mina",
+   "tipo": "tipoSede",
+   "nome": "Mina",
+   "ordem": 4,
+   "ativo": true
+  },
+  {
+   "id": "tipoSede_escritorio",
+   "tipo": "tipoSede",
+   "nome": "Escritório",
+   "ordem": 5,
+   "ativo": true
+  },
+  {
+   "id": "tipoSede_obra",
+   "tipo": "tipoSede",
+   "nome": "Obra",
+   "ordem": 6,
+   "ativo": true
+  },
+  {
+   "id": "areaContato_suprimentos",
+   "tipo": "areaContato",
+   "nome": "Suprimentos",
+   "ordem": 1,
+   "ativo": true
+  },
+  {
+   "id": "areaContato_manutencao",
+   "tipo": "areaContato",
+   "nome": "Manutenção",
+   "ordem": 2,
+   "ativo": true
+  },
+  {
+   "id": "areaContato_engenharia",
+   "tipo": "areaContato",
+   "nome": "Engenharia",
+   "ordem": 3,
+   "ativo": true
+  },
+  {
+   "id": "areaContato_projetos",
+   "tipo": "areaContato",
+   "nome": "Projetos",
+   "ordem": 4,
+   "ativo": true
+  },
+  {
+   "id": "areaContato_operacao",
+   "tipo": "areaContato",
+   "nome": "Operação",
+   "ordem": 5,
+   "ativo": true
+  },
+  {
+   "id": "areaContato_diretoria",
+   "tipo": "areaContato",
+   "nome": "Diretoria",
+   "ordem": 6,
+   "ativo": true
+  },
+  {
+   "id": "areaContato_financeiro",
+   "tipo": "areaContato",
+   "nome": "Financeiro",
+   "ordem": 7,
+   "ativo": true
+  },
+  {
+   "id": "papelContato_decisor",
+   "tipo": "papelContato",
+   "nome": "Decisor",
+   "ordem": 1,
+   "ativo": true
+  },
+  {
+   "id": "papelContato_influenciador",
+   "tipo": "papelContato",
+   "nome": "Influenciador",
+   "ordem": 2,
+   "ativo": true
+  },
+  {
+   "id": "papelContato_comprador",
+   "tipo": "papelContato",
+   "nome": "Comprador",
+   "ordem": 3,
+   "ativo": true
+  },
+  {
+   "id": "papelContato_tecnico",
+   "tipo": "papelContato",
+   "nome": "Técnico",
+   "ordem": 4,
+   "ativo": true
+  },
+  {
+   "id": "papelContato_operacional",
+   "tipo": "papelContato",
+   "nome": "Operacional",
+   "ordem": 5,
+   "ativo": true
+  }
+ ],
+ "equipamentos": [
+  {
+   "id": "eq_balanca",
+   "nome": "Balança",
+   "segmentoIds": [
+    "segmento_fertilizantes"
+   ],
+   "premissas": [
+    {
+     "k": "dosadora",
+     "l": "Tipo de dosadora",
+     "t": "txt"
+    },
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    },
+    {
+     "k": "pesagem",
+     "l": "Inclui sistema de pesagem",
+     "t": "s",
+     "o": [
+      "Sim",
+      "Não"
+     ]
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_britador_tipo_cone",
+   "nome": "Britador tipo Cone",
+   "segmentoIds": [
+    "segmento_mineracao"
+   ],
+   "premissas": [
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    },
+    {
+     "k": "granent",
+     "l": "Granulometria entrada (mm)",
+     "t": "n"
+    },
+    {
+     "k": "gransai",
+     "l": "Granulometria saída (mm)",
+     "t": "n"
+    },
+    {
+     "k": "dureza",
+     "l": "Dureza / abrasividade",
+     "t": "txt"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_britador_tipo_mandibula",
+   "nome": "Britador tipo Mandíbula",
+   "segmentoIds": [
+    "segmento_mineracao"
+   ],
+   "premissas": [
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    },
+    {
+     "k": "granent",
+     "l": "Granulometria entrada (mm)",
+     "t": "n"
+    },
+    {
+     "k": "gransai",
+     "l": "Granulometria saída (mm)",
+     "t": "n"
+    },
+    {
+     "k": "dureza",
+     "l": "Dureza / abrasividade",
+     "t": "txt"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_britador_vsi",
+   "nome": "Britador VSI",
+   "segmentoIds": [
+    "segmento_mineracao"
+   ],
+   "premissas": [
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    },
+    {
+     "k": "granent",
+     "l": "Granulometria entrada (mm)",
+     "t": "n"
+    },
+    {
+     "k": "gransai",
+     "l": "Granulometria saída (mm)",
+     "t": "n"
+    },
+    {
+     "k": "dureza",
+     "l": "Dureza / abrasividade",
+     "t": "txt"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_correia_transportadora",
+   "nome": "Correia Transportadora",
+   "segmentoIds": [
+    "segmento_fertilizantes",
+    "segmento_mineracao",
+    "segmento_graos",
+    "segmento_portos_e_terminais",
+    "segmento_cimenteira"
+   ],
+   "premissas": [
+    {
+     "k": "tipoCorreia",
+     "l": "Tipo",
+     "t": "s",
+     "o": [
+      "Convencional",
+      "Taliscada",
+      "Flexwell"
+     ]
+    },
+    {
+     "k": "compr",
+     "l": "Compr. entre centros (m)",
+     "t": "n"
+    },
+    {
+     "k": "difalt",
+     "l": "Diferença de altura (m)",
+     "t": "n"
+    },
+    {
+     "k": "largura",
+     "l": "Largura da correia (mm)",
+     "t": "n"
+    },
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_correia_transportadora_de_remonte",
+   "nome": "Correia Transportadora de remonte",
+   "segmentoIds": [
+    "segmento_mineracao"
+   ],
+   "premissas": [
+    {
+     "k": "tipoCorreia",
+     "l": "Tipo",
+     "t": "s",
+     "o": [
+      "Convencional",
+      "Taliscada",
+      "Flexwell"
+     ]
+    },
+    {
+     "k": "compr",
+     "l": "Compr. entre centros (m)",
+     "t": "n"
+    },
+    {
+     "k": "difalt",
+     "l": "Diferença de altura (m)",
+     "t": "n"
+    },
+    {
+     "k": "largura",
+     "l": "Largura da correia (mm)",
+     "t": "n"
+    },
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    },
+    {
+     "k": "inclin",
+     "l": "Ângulo de inclinação (°)",
+     "t": "n"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_elevador_de_canecas",
+   "nome": "Elevador de Canecas",
+   "segmentoIds": [
+    "segmento_fertilizantes",
+    "segmento_graos",
+    "segmento_portos_e_terminais",
+    "segmento_cimenteira"
+   ],
+   "premissas": [
+    {
+     "k": "altura",
+     "l": "Altura entre eixos (m)",
+     "t": "n"
+    },
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    },
+    {
+     "k": "temp",
+     "l": "Temperatura de trabalho (°C)",
+     "t": "n"
+    },
+    {
+     "k": "fech",
+     "l": "Material de fechamento",
+     "t": "s",
+     "o": [
+      "Aço carbono",
+      "Inox",
+      "Galvanizado"
+     ]
+    },
+    {
+     "k": "tracao",
+     "l": "Tração",
+     "t": "s",
+     "o": [
+      "Corrente",
+      "Correia"
+     ]
+    },
+    {
+     "k": "caneca",
+     "l": "Material das canecas",
+     "t": "s",
+     "o": [
+      "PEAD",
+      "UHMW",
+      "Nylon",
+      "Aço"
+     ]
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_ensacadeira_gravimetrica",
+   "nome": "Ensacadeira Gravimétrica",
+   "segmentoIds": [
+    "segmento_fertilizantes"
+   ],
+   "premissas": [
+    {
+     "k": "cap",
+     "l": "Capacidade (sacos/h)",
+     "t": "n"
+    },
+    {
+     "k": "peso",
+     "l": "Peso do saco (kg)",
+     "t": "n"
+    },
+    {
+     "k": "saco",
+     "l": "Tipo de saco",
+     "t": "txt"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_estrutura_metalica",
+   "nome": "Estrutura Metálica",
+   "segmentoIds": [
+    "segmento_fertilizantes",
+    "segmento_mineracao",
+    "segmento_graos",
+    "segmento_portos_e_terminais",
+    "segmento_cimenteira",
+    "segmento_oleo_e_gas"
+   ],
+   "premissas": [
+    {
+     "k": "desc",
+     "l": "Descrição",
+     "t": "txt"
+    },
+    {
+     "k": "peso",
+     "l": "Peso estimado (kg)",
+     "t": "n"
+    },
+    {
+     "k": "norma",
+     "l": "Norma de fabricação",
+     "t": "txt"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_grelha_vibratoria",
+   "nome": "Grelha Vibratória",
+   "segmentoIds": [
+    "segmento_mineracao"
+   ],
+   "premissas": [
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    },
+    {
+     "k": "abertura",
+     "l": "Abertura da grelha (mm)",
+     "t": "n"
+    },
+    {
+     "k": "acion",
+     "l": "Acionamento",
+     "t": "txt"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_misturador",
+   "nome": "Misturador",
+   "segmentoIds": [
+    "segmento_cimenteira"
+   ],
+   "premissas": [
+    {
+     "k": "tipoMist",
+     "l": "Tipo",
+     "t": "s",
+     "o": [
+      "Rotativo",
+      "Pás",
+      "Ribbon",
+      "Outro"
+     ]
+    },
+    {
+     "k": "regime",
+     "l": "Regime",
+     "t": "s",
+     "o": [
+      "Contínuo",
+      "Batelada"
+     ]
+    },
+    {
+     "k": "descarga",
+     "l": "Abertura de descarga",
+     "t": "txt"
+    },
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_misturador_de_pas",
+   "nome": "Misturador de Pás",
+   "segmentoIds": [
+    "segmento_fertilizantes"
+   ],
+   "premissas": [
+    {
+     "k": "tipoMist",
+     "l": "Tipo",
+     "t": "s",
+     "o": [
+      "Rotativo",
+      "Pás",
+      "Ribbon",
+      "Outro"
+     ]
+    },
+    {
+     "k": "regime",
+     "l": "Regime",
+     "t": "s",
+     "o": [
+      "Contínuo",
+      "Batelada"
+     ]
+    },
+    {
+     "k": "descarga",
+     "l": "Abertura de descarga",
+     "t": "txt"
+    },
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_misturador_ribbon",
+   "nome": "Misturador Ribbon",
+   "segmentoIds": [
+    "segmento_fertilizantes"
+   ],
+   "premissas": [
+    {
+     "k": "tipoMist",
+     "l": "Tipo",
+     "t": "s",
+     "o": [
+      "Rotativo",
+      "Pás",
+      "Ribbon",
+      "Outro"
+     ]
+    },
+    {
+     "k": "regime",
+     "l": "Regime",
+     "t": "s",
+     "o": [
+      "Contínuo",
+      "Batelada"
+     ]
+    },
+    {
+     "k": "descarga",
+     "l": "Abertura de descarga",
+     "t": "txt"
+    },
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_moega",
+   "nome": "Moega",
+   "segmentoIds": [
+    "segmento_mineracao",
+    "segmento_graos",
+    "segmento_portos_e_terminais",
+    "segmento_cimenteira"
+   ],
+   "premissas": [
+    {
+     "k": "tipoMoega",
+     "l": "Tipo da moega",
+     "t": "s",
+     "o": [
+      "Balança",
+      "Rodoviária",
+      "Ferroviária",
+      "Convencional"
+     ]
+    },
+    {
+     "k": "dosadora",
+     "l": "Tipo de dosadora",
+     "t": "s",
+     "o": [
+      "Guilhotina",
+      "Elmo",
+      "Mandíbula",
+      "Outros"
+     ]
+    },
+    {
+     "k": "acion",
+     "l": "Acionamento",
+     "t": "s",
+     "o": [
+      "Manual",
+      "Pneumático"
+     ]
+    },
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_moega_com_grelha",
+   "nome": "Moega com Grelha",
+   "segmentoIds": [
+    "segmento_fertilizantes"
+   ],
+   "premissas": [
+    {
+     "k": "tipoMoega",
+     "l": "Tipo da moega",
+     "t": "s",
+     "o": [
+      "Balança",
+      "Rodoviária",
+      "Ferroviária",
+      "Convencional"
+     ]
+    },
+    {
+     "k": "dosadora",
+     "l": "Tipo de dosadora",
+     "t": "s",
+     "o": [
+      "Guilhotina",
+      "Elmo",
+      "Mandíbula",
+      "Outros"
+     ]
+    },
+    {
+     "k": "acion",
+     "l": "Acionamento",
+     "t": "s",
+     "o": [
+      "Manual",
+      "Pneumático"
+     ]
+    },
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_moega_de_recebimento_com_capela",
+   "nome": "Moega de recebimento com Capela",
+   "segmentoIds": [
+    "segmento_fertilizantes"
+   ],
+   "premissas": [
+    {
+     "k": "tipoMoega",
+     "l": "Tipo da moega",
+     "t": "s",
+     "o": [
+      "Balança",
+      "Rodoviária",
+      "Ferroviária",
+      "Convencional"
+     ]
+    },
+    {
+     "k": "dosadora",
+     "l": "Tipo de dosadora",
+     "t": "s",
+     "o": [
+      "Guilhotina",
+      "Elmo",
+      "Mandíbula",
+      "Outros"
+     ]
+    },
+    {
+     "k": "acion",
+     "l": "Acionamento",
+     "t": "s",
+     "o": [
+      "Manual",
+      "Pneumático"
+     ]
+    },
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_moega_de_recebimento_rodoviario",
+   "nome": "Moega de recebimento Rodoviário",
+   "segmentoIds": [
+    "segmento_fertilizantes"
+   ],
+   "premissas": [
+    {
+     "k": "tipoMoega",
+     "l": "Tipo da moega",
+     "t": "s",
+     "o": [
+      "Balança",
+      "Rodoviária",
+      "Ferroviária",
+      "Convencional"
+     ]
+    },
+    {
+     "k": "dosadora",
+     "l": "Tipo de dosadora",
+     "t": "s",
+     "o": [
+      "Guilhotina",
+      "Elmo",
+      "Mandíbula",
+      "Outros"
+     ]
+    },
+    {
+     "k": "acion",
+     "l": "Acionamento",
+     "t": "s",
+     "o": [
+      "Manual",
+      "Pneumático"
+     ]
+    },
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_moinho_bolas",
+   "nome": "Moinho Bolas",
+   "segmentoIds": [
+    "segmento_fertilizantes",
+    "segmento_mineracao"
+   ],
+   "premissas": [
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    },
+    {
+     "k": "dens",
+     "l": "Densidade do produto",
+     "t": "n"
+    },
+    {
+     "k": "gransai",
+     "l": "Granulometria de saída (mm)",
+     "t": "n"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_moinho_martelo",
+   "nome": "Moinho Martelo",
+   "segmentoIds": [
+    "segmento_fertilizantes",
+    "segmento_mineracao"
+   ],
+   "premissas": [
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    },
+    {
+     "k": "dens",
+     "l": "Densidade do produto",
+     "t": "n"
+    },
+    {
+     "k": "gransai",
+     "l": "Granulometria de saída (mm)",
+     "t": "n"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_peneira_rotativa",
+   "nome": "Peneira Rotativa",
+   "segmentoIds": [
+    "segmento_fertilizantes",
+    "segmento_graos",
+    "segmento_cimenteira"
+   ],
+   "premissas": [
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    },
+    {
+     "k": "telaMat",
+     "l": "Material da tela",
+     "t": "txt"
+    },
+    {
+     "k": "malha",
+     "l": "Malha da tela (mm)",
+     "t": "n"
+    },
+    {
+     "k": "fio",
+     "l": "Fio da tela (mm)",
+     "t": "n"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_peneira_vibratoria",
+   "nome": "Peneira Vibratória",
+   "segmentoIds": [
+    "segmento_fertilizantes",
+    "segmento_mineracao",
+    "segmento_cimenteira"
+   ],
+   "premissas": [
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    },
+    {
+     "k": "decks",
+     "l": "Nº de decks",
+     "t": "n"
+    },
+    {
+     "k": "malha",
+     "l": "Malha da tela (mm)",
+     "t": "n"
+    },
+    {
+     "k": "area",
+     "l": "Área de peneiramento (m²)",
+     "t": "n"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_redler",
+   "nome": "Redler",
+   "segmentoIds": [
+    "segmento_graos",
+    "segmento_portos_e_terminais",
+    "segmento_cimenteira"
+   ],
+   "premissas": [
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    },
+    {
+     "k": "compr",
+     "l": "Compr. entre centros (m)",
+     "t": "n"
+    },
+    {
+     "k": "difalt",
+     "l": "Diferença de altura (m)",
+     "t": "n"
+    },
+    {
+     "k": "material",
+     "l": "Material transportado",
+     "t": "txt"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_rosca_transportadora",
+   "nome": "Rosca Transportadora",
+   "segmentoIds": [
+    "segmento_graos"
+   ],
+   "premissas": [
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    },
+    {
+     "k": "compr",
+     "l": "Comprimento (m)",
+     "t": "n"
+    },
+    {
+     "k": "diam",
+     "l": "Diâmetro (mm)",
+     "t": "n"
+    },
+    {
+     "k": "inclin",
+     "l": "Inclinação (°)",
+     "t": "n"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_rosca_varredora",
+   "nome": "Rosca Varredora",
+   "segmentoIds": [
+    "segmento_graos"
+   ],
+   "premissas": [
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    },
+    {
+     "k": "diamSilo",
+     "l": "Diâmetro do silo (m)",
+     "t": "n"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_silo",
+   "nome": "Silo",
+   "segmentoIds": [
+    "segmento_mineracao",
+    "segmento_graos",
+    "segmento_cimenteira"
+   ],
+   "premissas": [
+    {
+     "k": "volume",
+     "l": "Capacidade volumétrica (m³)",
+     "t": "n"
+    },
+    {
+     "k": "material",
+     "l": "Material armazenado",
+     "t": "txt"
+    },
+    {
+     "k": "descarga",
+     "l": "Tipo de descarga",
+     "t": "txt"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_silo_big_bag",
+   "nome": "Silo Big Bag",
+   "segmentoIds": [
+    "segmento_fertilizantes"
+   ],
+   "premissas": [
+    {
+     "k": "dosadora",
+     "l": "Tipo da dosadora",
+     "t": "txt"
+    },
+    {
+     "k": "volume",
+     "l": "Capacidade volumétrica (m³)",
+     "t": "n"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_silo_ensacadeira",
+   "nome": "Silo Ensacadeira",
+   "segmentoIds": [
+    "segmento_fertilizantes"
+   ],
+   "premissas": [
+    {
+     "k": "volume",
+     "l": "Capacidade volumétrica (m³)",
+     "t": "n"
+    },
+    {
+     "k": "material",
+     "l": "Material armazenado",
+     "t": "txt"
+    },
+    {
+     "k": "descarga",
+     "l": "Tipo de descarga",
+     "t": "txt"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_tanques",
+   "nome": "Tanques",
+   "segmentoIds": [
+    "segmento_portos_e_terminais",
+    "segmento_oleo_e_gas"
+   ],
+   "premissas": [
+    {
+     "k": "volume",
+     "l": "Capacidade volumétrica (m³)",
+     "t": "n"
+    },
+    {
+     "k": "produto",
+     "l": "Produto armazenado",
+     "t": "txt"
+    },
+    {
+     "k": "material",
+     "l": "Material",
+     "t": "s",
+     "o": [
+      "Aço carbono",
+      "Inox"
+     ]
+    },
+    {
+     "k": "tipoTq",
+     "l": "Tipo",
+     "t": "s",
+     "o": [
+      "Atmosférico",
+      "Pressurizado"
+     ]
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_transportador_pneumatico",
+   "nome": "Transportador Pneumático",
+   "segmentoIds": [
+    "segmento_cimenteira"
+   ],
+   "premissas": [
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    },
+    {
+     "k": "dist",
+     "l": "Distância de transporte (m)",
+     "t": "n"
+    },
+    {
+     "k": "tipoPneu",
+     "l": "Tipo",
+     "t": "s",
+     "o": [
+      "Pressão",
+      "Vácuo"
+     ]
+    },
+    {
+     "k": "gran",
+     "l": "Granulometria (mm)",
+     "t": "n"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_transportadora_dallas",
+   "nome": "Transportadora Dallas",
+   "segmentoIds": [
+    "segmento_fertilizantes"
+   ],
+   "premissas": [
+    {
+     "k": "tipoCorreia",
+     "l": "Tipo",
+     "t": "s",
+     "o": [
+      "Convencional",
+      "Taliscada",
+      "Flexwell"
+     ]
+    },
+    {
+     "k": "compr",
+     "l": "Compr. entre centros (m)",
+     "t": "n"
+    },
+    {
+     "k": "difalt",
+     "l": "Diferença de altura (m)",
+     "t": "n"
+    },
+    {
+     "k": "largura",
+     "l": "Largura da correia (mm)",
+     "t": "n"
+    },
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_transportadora_movel_reversivel",
+   "nome": "Transportadora Móvel Reversível",
+   "segmentoIds": [
+    "segmento_fertilizantes"
+   ],
+   "premissas": [
+    {
+     "k": "tipoCorreia",
+     "l": "Tipo",
+     "t": "s",
+     "o": [
+      "Convencional",
+      "Taliscada",
+      "Flexwell"
+     ]
+    },
+    {
+     "k": "compr",
+     "l": "Compr. entre centros (m)",
+     "t": "n"
+    },
+    {
+     "k": "difalt",
+     "l": "Diferença de altura (m)",
+     "t": "n"
+    },
+    {
+     "k": "largura",
+     "l": "Largura da correia (mm)",
+     "t": "n"
+    },
+    {
+     "k": "cap",
+     "l": "Capacidade (t/h)",
+     "t": "n"
+    }
+   ],
+   "ativo": true
+  },
+  {
+   "id": "eq_tubulacao",
+   "nome": "Tubulação",
+   "segmentoIds": [
+    "segmento_oleo_e_gas"
+   ],
+   "premissas": [
+    {
+     "k": "diam",
+     "l": "Diâmetro (pol)",
+     "t": "n"
+    },
+    {
+     "k": "compr",
+     "l": "Comprimento (m)",
+     "t": "n"
+    },
+    {
+     "k": "material",
+     "l": "Material",
+     "t": "txt"
+    },
+    {
+     "k": "fluido",
+     "l": "Fluido",
+     "t": "txt"
+    }
+   ],
+   "ativo": true
+  }
+ ],
+ "config": [
+  {
+   "k": "posVenda",
+   "v": {
+    "checkpoints": [
+     {
+      "dias": 30,
+      "rotulo": "Comissionamento / satisfação"
+     },
+     {
+      "dias": 90,
+      "rotulo": "Peça de desgaste / ajuste"
+     },
+     {
+      "dias": 180,
+      "rotulo": "Revisão de meio de ciclo"
+     },
+     {
+      "dias": 360,
+      "rotulo": "Parada anual de manutenção"
+     }
+    ],
+    "campos": [
+     {
+      "k": "statusEquip",
+      "l": "Status do equipamento",
+      "t": "txt"
+     },
+     {
+      "k": "satisfacao",
+      "l": "Satisfação",
+      "t": "s",
+      "o": [
+       "Alta",
+       "Média",
+       "Baixa"
+      ]
+     },
+     {
+      "k": "demanda",
+      "l": "Demanda aberta",
+      "t": "s",
+      "o": [
+       "Nenhuma",
+       "Peça de reposição",
+       "Manutenção",
+       "Aluguel",
+       "Novo projeto"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "k": "seqProp",
+   "v": {
+    "MO_38": 3,
+    "UU_172": 2,
+    "EU_08": 1,
+    "OE_01": 1,
+    "PB_02": 1,
+    "CP_26": 1,
+    "MO_01": 3,
+    "OE_19": 1
+   }
+  }
+ ]
+}

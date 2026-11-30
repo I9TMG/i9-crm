@@ -1,0 +1,18 @@
+/* Acompanhamento de proposta */
+.acomp-top { align-items: center; gap: 10px; }
+.acomp-nova { border-left: 3px solid var(--orange); }
+.acomp-nova .card-b { padding: 12px 16px; }
+.acomp-nova-g { display: grid; grid-template-columns: minmax(220px, 1.4fr) minmax(220px, 2fr) 170px 150px auto; gap: 10px; align-items: end; }
+.acomp-tbl tr.acomp-grp td { background: var(--navy-softer); border-top: 2px solid var(--line); padding-top: 9px; padding-bottom: 9px; }
+.acomp-tbl tr.acomp-grp a { text-decoration: none; color: var(--navy); }
+.acomp-tbl .acomp-cont { float: right; }
+.acomp-tbl tr.feita .acomp-desc { text-decoration: line-through; color: var(--muted); }
+.acomp-tbl tr.late .acomp-desc { color: var(--red); }
+.acomp-tbl input[type=checkbox] { width: 16px; height: 16px; cursor: pointer; accent-color: var(--green); }
+.acomp-desc { white-space: pre-wrap; }
+.ev.acomp-ev { border-left-color: var(--navy-2); }
+.ev.acomp-ev.late { border-left-color: var(--red); background: var(--red-soft); }
+.ev.acomp-ev.done { border-left-color: var(--green); background: var(--green-soft); }
+.small .ev.acomp-ev { display: inline-block; margin-right: 6px; }
+@media (max-width: 1100px) { .acomp-nova-g { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .acomp-nova-g { grid-template-columns: 1fr; } }

@@ -18,20 +18,20 @@
       ['cadastros/status', 'Status e listas auxiliares'], ['cadastros/categoriaContrato', 'Categorias de contrato'], ['cadastros/sto', 'Listas do STO'],
       ['cadastros/posvenda', 'Pós-venda (cadência)'], ['cadastros/metas', 'Metas de vendas']] },
     { k: 'sto', l: 'STO', i: 'wrench' },
-    { k: 'propostas', l: 'Propostas', i: 'file', sub: [['propostas/controle', 'Controle de propostas'], ['propostas/indicadores', 'Indicadores'], ['propostas/radar', 'Radar de prazos']] },
+    { k: 'propostas', l: 'Propostas', i: 'file', sub: [['propostas/controle', 'Controle de propostas'], ['propostas/acompanhamento', 'Acompanhamento de proposta'], ['propostas/indicadores', 'Indicadores'], ['propostas/radar', 'Radar de prazos']] },
     { k: 'capex', l: 'CAPEX', i: 'trending', sub: [['capex/controle', 'Controle de propostas CAPEX'], ['capex/indicadores', 'Indicadores']] },
     { k: 'funil', l: 'Funil de Vendas', i: 'columns', sub: [['funil/kanban', 'Kanban'], ['funil/indicadores', 'Indicadores']] },
     { k: 'prospeccao', l: 'Prospecção', i: 'compass', sub: [['prospeccao/visitas', 'Prospecções'], ['prospeccao/indicadores', 'Indicadores']] },
     { k: 'clientes', l: 'Clientes', i: 'building', sub: [['clientes/lista', 'Clientes'], ['clientes/indicadores', 'Indicadores']] },
     { k: 'agenda', l: 'Agenda', i: 'calendar', sub: [['agenda/calendario', 'Calendário'], ['agenda/followup', 'Follow-up'], ['agenda/posvenda', 'Pós-vendas'], ['agenda/visitas', 'Visitas']] },
-    { k: 'contratos', l: 'Contratos', i: 'contract', sub: [['contratos/lista', 'Contratos'], ['contratos/indicadores', 'Indicadores']] },
+    { k: 'contratos', l: 'Contratos', i: 'contract' },
     { sec: 'SISTEMA' },
     { k: 'sistema', l: 'Backup e dados', i: 'shield', sub: [['sistema/backup', 'Backup e restauração'], ['sistema/importar', 'Importar / exportar'], ['sistema/validacao', 'Validação de dados'], ['sistema/auditoria', 'Histórico de alterações'], ['sistema/preferencias', 'Preferências']] },
   ];
   const PADRAO = { cadastros: 'cadastros/clientes', propostas: 'propostas/controle', capex: 'capex/controle', funil: 'funil/kanban', prospeccao: 'prospeccao/visitas', clientes: 'clientes/lista', agenda: 'agenda/calendario', contratos: 'contratos/lista', sistema: 'sistema/backup' };
   const rotaAtual = () => { const h = (window.location.hash || '').replace(/^#\/?/, ''); return h || 'dashboard'; };
   const resolver = r => PADRAO[r] || r;
-  const tituloDe = r => { for (const m of MENU) { if (m.k === r) return [m.l, '']; if (m.sub) { const s = m.sub.find(x => x[0] === r); if (s) return [s[1], m.l]; } } return ['', '']; };
+  const tituloDe = r => { for (const m of MENU) { if (m.k === r || (!m.sub && m.k && r.startsWith(m.k + '/'))) return [m.l, '']; if (m.sub) { const s = m.sub.find(x => x[0] === r); if (s) return [s[1], m.l]; } } return ['', '']; };
 
   function Sidebar({ rota, aberto, fechar }) {
     DB.useDB();
@@ -96,7 +96,7 @@
     return html`<div style=${{ maxWidth: 760, margin: '40px auto' }}><div class="card"><div class="card-b" style=${{ padding: 28 }}>
       <div class="row" style=${{ gap: 14 }}><img src="assets/logo.jpg" width="56"/><div><h2 style=${{ margin: 0, color: 'var(--navy)' }}>Boas-vindas ao CRM Comercial I9 TMG</h2><div class="muted">O armazenamento deste navegador está vazio. Escolha como iniciar:</div></div></div>
       <div class="grid g3 mt">
-        <div class="card"><div class="card-b"><b>Base de estruturação</b><p class="small muted">Clientes, sedes, contatos, histórico 2022–2025 e STO do CRM R17 + propostas 2026 da planilha Controle_de_Propostas_2026. Para validar o layout e os indicadores.</p><${Btn} v="primary" icon="database" disabled=${carregando} onClick=${() => carregarBase(false)}>${carregando ? 'Carregando…' : 'Carregar base'}</${Btn}></div></div>
+        <div class="card"><div class="card-b"><b>Base de estruturação</b><p class="small muted">Somente os dados do CRM R17: clientes, sedes, contatos, propostas 2022–2026, STO, prospecção e contratos. Inclui 1 proposta de exemplo (não entra nos indicadores).</p><${Btn} v="primary" icon="database" disabled=${carregando} onClick=${() => carregarBase(false)}>${carregando ? 'Carregando…' : 'Carregar base'}</${Btn}></div></div>
         <div class="card"><div class="card-b"><b>Somente cadastros básicos</b><p class="small muted">Listas (segmentos, etapas, status…), vendedores e catálogo de equipamentos — sem clientes nem propostas.</p><${Btn} icon="list" disabled=${carregando} onClick=${() => carregarBase(true)}>Iniciar vazio</${Btn}></div></div>
         <div class="card"><div class="card-b"><b>Restaurar backup</b><p class="small muted">Recupere um arquivo .json gerado em "Backup e dados".</p><${Btn} icon="upload" disabled=${carregando} onClick=${() => CRM.restaurarBackup && CRM.restaurarBackup()}>Escolher arquivo</${Btn}></div></div>
       </div></div></div></div>`;

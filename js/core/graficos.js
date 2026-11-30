@@ -9,8 +9,8 @@
   G.NAVY = '#013D59'; G.ORANGE = '#F46F22'; G.CINZA = '#C9D6DD'; G.VERDE = '#2E7D57'; G.VERMELHO = '#C25A5A'; G.AZUL = '#5E93AE';
   const eixo = { tickLine: false, axisLine: { stroke: '#E3E8EC' }, tick: { fontSize: 11, fill: '#7A8792' } };
   const grade = html`<${CartesianGrid} stroke="#EEF1F4" vertical=${false}/>`;
-  const fmtVal = (fmt) => v => fmt === 'brl' ? U.brl(v) : fmt === 'pct' ? U.pct(v) : U.int(v);
-  const fmtEixo = (fmt) => v => fmt === 'brl' ? U.axisK(v) : fmt === 'pct' ? U.pct(v, 0) : U.int(v);
+  const fmtVal = (fmt) => v => fmt === 'brlK' ? U.brlK(v) : fmt === 'brl' ? U.brl(v) : fmt === 'pct' ? U.pct(v) : U.int(v);
+  const fmtEixo = (fmt) => v => fmt === 'brl' || fmt === 'brlK' ? U.axisK(v) : fmt === 'pct' ? U.pct(v, 0) : U.int(v);
   const tip = (fmt) => html`<${Tooltip} formatter=${(v, n) => [fmtVal(fmt)(v), n]} cursor=${{ fill: 'rgba(1,61,89,.04)' }}/>`;
 
   /** Barras verticais ou horizontais. series: [{k, l, cor, fmt}] */

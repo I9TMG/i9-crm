@@ -6,7 +6,7 @@
 (function () {
   const U = CRM.U;
   const NOME_BANCO = 'crm_i9tmg';
-  const VERSAO_BANCO = 1;
+  const VERSAO_BANCO = 2; // v2: tabela acompanhamentos
   const SCHEMA_VERSION = 1;
 
   // Tabelas do sistema
@@ -26,6 +26,7 @@
     prospeccoes: 'Prospecções',
     atividades: 'Atividades (agenda)',
     contratos: 'Contratos',
+    acompanhamentos: 'Acompanhamento de propostas (atividades internas)',
     // sistema
     auditoria: 'Auditoria',
     config: 'Configurações',
