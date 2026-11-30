@@ -252,24 +252,24 @@
   }
 
   /* ================= ABAS ================= */
-  /* ---------- Funil do pipeline (acumulado) com filtro de segmento e tipo ---------- */
-  CRM.funilAcumulado = (regs, etapas) => etapas.map(e => { const l = regs.filter(r => r.estagio >= e.ordem); return { id: e.ordem, nome: e.nome, qtd: l.length, valor: U.sum(l, r => r.valorFunil) }; });
+  /* ---------- Funil de vendas (formato da planilha de referência) com filtro de segmento e tipo ----------
+     Frequência = propostas paradas em cada etapa; Acumulados = propostas que chegaram até a etapa ou além.
+     Por padrão conta TODAS as propostas do período (inclusive as perdidas, pela etapa em que pararam), como na planilha. */
   function FunilDash({ d }) {
-    const F = UI.useFiltros({ seg: '', tipo: '', modo: 'acum' }, 'dashFunil');
-    const { seg, tipo, modo } = F.f;
-    const filtra = r => r.sit !== 'Perdida' && (!seg || r.segmentoId === seg) && (!tipo || (r.p && (r.p.linhas || []).includes(tipo)));
+    const F = UI.useFiltros({ seg: '', tipo: '', perdidas: true }, 'dashFunil2');
+    const { seg, tipo, perdidas } = F.f;
+    const filtra = r => (perdidas || r.sit !== 'Perdida') && (!seg || r.segmentoId === seg) && (!tipo || (r.p && (r.p.linhas || []).includes(tipo)));
     const regs = d.scoped.filter(filtra);
-    const etapas = R.etapas().filter(e => e.ordem <= 8);
-    const data = modo === 'acum' ? CRM.funilAcumulado(regs, etapas) : etapas.map(e => { const l = regs.filter(r => r.estagio === e.ordem); return { id: e.ordem, nome: e.nome, qtd: l.length, valor: U.sum(l, r => r.valorFunil) }; });
+    const linhas = R.etapas().filter(e => e.ordem <= 8).map(e => { const l = regs.filter(r => r.estagio === e.ordem); return { id: e.ordem, nome: e.nome, freq: l.length, valor: U.sum(l, r => r.valorFunil) }; });
     const rot = [seg && R.nomeLista(seg), tipo && R.nomeLista(tipo)].filter(Boolean).join(' · ');
-    return html`<${Card} title="Funil do pipeline" sub=${(modo === 'acum' ? 'Acumulado: cada etapa soma as propostas que chegaram até ela ou além' : 'Propostas paradas em cada etapa') + ' · perdidas fora · clique para listar'}
-      right=${html`<${UI.Seg} value=${modo} onChange=${v => F.set('modo', v)} options=${[{ v: 'acum', l: 'Acumulado' }, { v: 'etapa', l: 'Por etapa' }]}/>`}>
+    return html`<${Card} title="Funil de vendas" sub=${'Frequência por etapa e acumulado (chegaram até a etapa ou além)' + (perdidas ? ' · inclui perdidas, pela etapa em que pararam' : ' · sem perdidas') + ' · respeita o filtro de ano · clique nos números para listar'}>
       <div class="row mb dash-funil-f">
-        <${UI.Sel} value=${seg} onChange=${v => F.set('seg', v)} options=${R.opts('segmento')} placeholder="Todos os segmentos" style=${{ width: 190 }}/>
-        <${UI.Sel} value=${tipo} onChange=${v => F.set('tipo', v)} options=${R.opts('produto')} placeholder="Todos os tipos (unid. de negócio)" style=${{ width: 230 }}/>
-        ${(seg || tipo) && html`<${Btn} sm v="ghost" icon="x" onClick=${() => F.setF({ ...F.f, seg: '', tipo: '' })}>Limpar</${Btn}>`}
+        <${UI.Sel} value=${seg} onChange=${v => F.set('seg', v)} options=${R.opts('segmento')} placeholder="Todos os segmentos" style=${{ width: 200 }}/>
+        <${UI.Sel} value=${tipo} onChange=${v => F.set('tipo', v)} options=${R.opts('produto')} placeholder="Todos os tipos (unid. de negócio)" style=${{ width: 240 }}/>
+        <${UI.Check} checked=${perdidas} onChange=${v => F.set('perdidas', v)} label="Incluir perdidas"/>
+        ${(seg || tipo || !perdidas) && html`<${Btn} sm v="ghost" icon="x" onClick=${() => F.setF({ seg: '', tipo: '', perdidas: true })}>Limpar</${Btn}>`}
       </div>
-      <${G.Funil} data=${data} onClick=${x => drill(x.nome + (modo === 'acum' ? ' (acumulado)' : '') + (rot ? ' — ' + rot : ''), r => em(d.scoped).has(r.id) && filtra(r) && (modo === 'acum' ? r.estagio >= x.id : r.estagio === x.id))}/>
+      <${G.FunilTabela} linhas=${linhas} titulo=${'Funil de vendas — propostas' + (rot ? ' · ' + rot : '')} onClick=${(x, modo) => drill(x.nome + (modo === 'acum' ? ' (acumulado)' : '') + (rot ? ' — ' + rot : ''), r => em(d.scoped).has(r.id) && filtra(r) && (modo === 'acum' ? r.estagio >= x.id : r.estagio === x.id))}/>
     </${Card}>`;
   }
 
@@ -296,8 +296,14 @@
         <${Kpi} label="Consultas de preço" icon="file" cor="var(--muted)" value=${U.int(d.consultas.length)} foot=${d.convConsulta !== null ? d.convConsulta.toFixed(0) + '% viram efetiva' : 'fora do funil'} onClick=${() => drill('Consultas de preço', r => em(d.consultas).has(r.id), r => r.valorFunil, 'Estimado')}/>
         <${Kpi} label="Capex (prospecção futura)" icon="trending" cor="var(--orange)" value=${U.int(d.capexList.length)} foot=${U.brlK(U.sum(d.capexList, r => r.valorFunil)) + ' · detalhe no módulo CAPEX'} onClick=${() => drill('Capex — prospecção futura', r => em(d.capexList).has(r.id), r => r.valorFunil, 'Estimado')}/>
       </div>
+      <div class="mt"><${FunilDash} d=${d}/></div>
       <div class="grid g21 mt">
-        <${FunilDash} d=${d}/>
+      <${Card} title="Top 10 oportunidades abertas" sub="Por valor estimado · clique para abrir" pad=${false} right=${html`<${Btn} sm v="ghost" icon="columns" onClick=${() => CRM.irPara('funil/kanban')}>Funil de vendas</${Btn}>`}>
+        <${UI.Table} rows=${top10} pageSize=${10} compact onRow=${abrirOp} cols=${[
+          { k: 'codigo', t: 'Código', nosort: true, r: r => html`<span class="num small muted">${r.codigo || '—'}</span>` },
+          { k: 'cli', t: 'Cliente / título', nosort: true, r: r => html`<div><b style=${{ fontWeight: 600 }}>${r.cliente}</b><div class="small muted ellipsis" style=${{ maxWidth: 300 }}>${r.titulo}</div></div>` },
+          { k: 'etapa', t: 'Etapa', nosort: true, r: r => html`<span class="small">${r.etapa}</span>` }, { k: 'prob', t: 'Prob.', al: 'r', nosort: true, r: r => r.prob + '%' }, { k: 'valor', t: 'Valor', al: 'r', nosort: true, r: r => html`<b class="num">${U.brl(r.valorFunil)}</b>` }]}/></${Card}>
+
         <${Card} title="Mix por segmento" sub="Pipeline ponderado por segmento · clique para listar">
           ${d.mix.length ? html`<div class="dash-mix">
             <${RC.ResponsiveContainer} width="100%" height=${170}><${RC.PieChart}><${RC.Pie} data=${d.mix} dataKey="valor" nameKey="nome" innerRadius="58%" outerRadius="92%" paddingAngle=${1} stroke="#fff" cursor="pointer" onClick=${x => { const m = x.payload || x; drill(m.nome + ' — abertas', r => em(d.abertas).has(r.id) && r.segmento === m.nome, d.pondFn, 'Ponderado'); }}>
@@ -306,12 +312,7 @@
               <span class="dot" style=${{ background: m.cor || G.CORES[i % G.CORES.length] }}></span><span class="ellipsis" style=${{ flex: 1 }}>${m.nome}</span><b class="num">${U.brlK(m.valor)}</b><span class="muted num" style=${{ width: 38, textAlign: 'right' }}>${d.pond ? Math.round(m.valor / d.pond * 100) : 0}%</span></div>`)}</div></div>`
           : html`<div class="small muted">Sem pipeline aberto no recorte.</div>`}</${Card}>
       </div>
-      <${Card} className="mt" title="Top 10 oportunidades abertas" sub="Por valor estimado · clique para abrir" pad=${false} right=${html`<${Btn} sm v="ghost" icon="columns" onClick=${() => CRM.irPara('funil/kanban')}>Funil de vendas</${Btn}>`}>
-        <${UI.Table} rows=${top10} pageSize=${10} compact onRow=${abrirOp} cols=${[
-          { k: 'codigo', t: 'Código', nosort: true, r: r => html`<span class="num small muted">${r.codigo || '—'}</span>` },
-          { k: 'cli', t: 'Cliente / título', nosort: true, r: r => html`<div><b style=${{ fontWeight: 600 }}>${r.cliente}</b><div class="small muted ellipsis" style=${{ maxWidth: 420 }}>${r.titulo}</div></div>` },
-          { k: 'etapa', t: 'Etapa', nosort: true, r: r => html`<span class="small">${r.etapa}</span>` }, { k: 'vend', t: 'Vendedor', nosort: true, r: r => html`<span class="small">${R.curtoUsuario(r.vendedorId)}</span>` },
-          { k: 'prob', t: 'Prob.', al: 'r', nosort: true, r: r => r.prob + '%' }, { k: 'valor', t: 'Valor', al: 'r', nosort: true, r: r => html`<b class="num">${U.brl(r.valorFunil)}</b>` }]}/></${Card}>
+
     </div>`;
   }
 

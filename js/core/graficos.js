@@ -69,6 +69,36 @@
         ${d.length > 9 && html`<div class="small muted">+ ${d.length - 9} outros</div>`}</div></div>`;
   };
 
+  /** Funil de vendas no formato da planilha de referência: tabela (frequência, preço por etapa,
+      acumulados, preço acumulado, % sobre a etapa anterior) + gráfico de barras centralizadas pelo acumulado.
+      linhas: [{ id, nome, freq, valor }] na ordem das etapas. onClick(linha, 'etapa' | 'acum'). */
+  G.FunilTabela = ({ linhas, onClick, titulo = 'Funil de vendas — propostas' }) => {
+    const n = linhas.length;
+    const acum = linhas.map((_, i) => linhas.slice(i).reduce((a, l) => a + l.freq, 0));
+    const vAcum = linhas.map((_, i) => linhas.slice(i).reduce((a, l) => a + U.num(l.valor), 0));
+    const mx = Math.max(1, acum[0] || 0);
+    const pct = i => i === 0 ? '' : acum[i - 1] ? U.pct(acum[i] / acum[i - 1], 0) : '0%';
+    const tot = acum[0] || 0;
+    const clic = (l, modo) => onClick && onClick(l, modo);
+    return html`<div class="ft">
+      <div class="tbl-wrap"><table class="tbl ft-tbl">
+        <thead><tr><th>Descrição</th><th class="r">Frequência</th><th class="r">Preço por etapa</th><th class="r">Acumulados</th><th class="r">Preço acumulado</th><th class="r">% comparativo etapa anterior</th></tr></thead>
+        <tbody>${linhas.map((l, i) => html`<tr key=${l.id || i}>
+          <td>${l.nome}</td>
+          <td class=${'r num' + (onClick && l.freq ? ' ft-clk' : '')} onClick=${() => l.freq && clic(l, 'etapa')}>${U.int(l.freq)}</td>
+          <td class="r num">${l.valor ? U.brl(l.valor) : html`<span class="muted">R$ -</span>`}</td>
+          <td class=${'r num strong' + (onClick && acum[i] ? ' ft-clk' : '')} onClick=${() => acum[i] && clic(l, 'acum')}>${U.int(acum[i])}</td>
+          <td class="r num">${vAcum[i] ? U.brl(vAcum[i]) : html`<span class="muted">R$ -</span>`}</td>
+          <td class="r num">${pct(i)}</td></tr>`)}</tbody>
+        <tfoot><tr><td class="strong">Totais</td><td class="r num strong">${U.int(tot)}</td><td class="r num strong">${U.brl(vAcum[0] || 0)}</td><td colspan="3"></td></tr></tfoot>
+      </table></div>
+      <div class="ft-graf"><div class="ft-tit">${titulo}</div>
+        ${linhas.map((l, i) => html`<div key=${l.id || i} class="ft-lin">
+          <div class="ft-rot">${l.nome}</div>
+          <div class="ft-area">${acum[i] > 0 && html`<div class=${'ft-barra' + (onClick ? ' clk' : '')} style=${{ width: Math.max(4, acum[i] / mx * 100) + '%' }} title=${l.nome + ': ' + acum[i] + ' acumuladas · ' + U.brl(vAcum[i])} onClick=${() => clic(l, 'acum')}>${U.int(acum[i])}</div>`}</div></div>`)}
+      </div></div>`;
+  };
+
   /** Funil horizontal (barras centralizadas proporcionais). data: [{nome, qtd, valor}] */
   G.Funil = ({ data, onClick }) => {
     const mx = Math.max(1, ...data.map(d => d.qtd));
