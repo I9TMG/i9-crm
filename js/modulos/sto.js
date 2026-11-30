@@ -272,7 +272,7 @@
           <${Field} c="4" label="Data prevista"><${Inp} type="date" value=${f.dataPrevista} onChange=${v => set('dataPrevista', v)}/></${Field}>
           <${Field} c="8" label="Local da atividade"><${Inp} value=${f.local} onChange=${v => set('local', v)} placeholder="ex.: planta do cliente, fábrica I9"/></${Field}>
           <${Field} c="4" label="Tipo de frete"><${Sel} value=${f.freteId} onChange=${v => set('freteId', v)} options=${R.opts('tipoFrete', f.freteId)}/></${Field}>
-          <div class="field c12 sto-consulta"><${Check} checked=${f.consulta} onChange=${v => set('consulta', v)} label=${html`<span>Esta STO é uma <b>consulta de preço</b> — gera consulta (fora do funil), não proposta efetiva.</span>`} disabled=${!!prop && R.resultado(prop) !== 'aberta'}/></div>
+          ${f.consulta && html`<div class="field c12 small muted">Registro do histórico marcado como <b>consulta de preço</b>.</div>`}
           <div class="field c12 sto-consulta sto-capex-flag"><${Check} checked=${!!f.capex} onChange=${v => set('capex', v)} label=${html`<span>Esta proposta é <b>CAPEX</b> — a linha vai direto para o <b>Controle de propostas CAPEX</b> (fora dos índices comerciais).</span>`} disabled=${!!prop && R.resultado(prop) !== 'aberta'}/></div>
         </div>`)}
 
