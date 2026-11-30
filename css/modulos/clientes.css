@@ -1,0 +1,101 @@
+/* Estilos específicos do módulo clientes (lista, ficha, cadastro mestre e mesclagem) */
+
+.mt-xs { margin-top: 4px; }
+.list-item.click { cursor: pointer; }
+.list-item.click:hover { background: var(--navy-softer); }
+.tbl tr.off td { color: var(--muted); }
+.avatar.sm { width: 32px; height: 32px; border-radius: 8px; font-size: 12px; }
+.avatar.lg { width: 58px; height: 58px; border-radius: 12px; font-size: 20px; }
+
+/* Etiqueta de segmento (cor do cadastro de segmentos) */
+.seg-tag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px 2px 7px; border-radius: 99px; font-size: 11.5px; font-weight: 600; color: var(--text-2);
+  background: color-mix(in srgb, var(--c) 12%, #fff); border: 1px solid color-mix(in srgb, var(--c) 30%, #fff); white-space: nowrap; }
+.seg-tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.seg-tag.sm { font-size: 11px; padding: 1px 8px 1px 6px; font-weight: 500; }
+
+/* Lista: nome com razão social */
+.cl-nome { min-width: 0; max-width: 300px; }
+.cl-nome b { font-weight: 600; color: var(--text); }
+
+/* Lista: faixa de resumo */
+.cl-resumo { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.cl-resumo > div { padding: 11px 16px; border-left: 1px solid var(--line-2); display: flex; flex-direction: column; min-width: 0; }
+.cl-resumo > div:first-child { border-left: 0; }
+.cl-resumo span { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.cl-resumo b { font-size: 18px; font-weight: 600; color: var(--navy); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.cl-resumo small { font-size: 11.3px; color: var(--muted); }
+.cl-resumo .ok b { color: var(--green); }
+@media (max-width: 1000px) { .cl-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cl-resumo > div { border-left: 0; border-top: 1px solid var(--line-2); } }
+
+/* Lista: agrupamento por vendedor */
+.cl-grupo { overflow: hidden; }
+.cl-grupo-h { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--navy-softer); border-bottom: 1px solid var(--line); }
+.cl-grupo-h b { font-size: 13.5px; color: var(--navy); }
+.cl-grupo-v { display: flex; flex-direction: column; align-items: flex-end; padding-left: 16px; }
+.cl-grupo-v span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+.cl-grupo-v b { font-size: 14px; font-variant-numeric: tabular-nums; }
+.cl-grupo-v.ok b { color: var(--green); }
+
+/* Ficha: cabeçalho */
+.cf-head { display: flex; gap: 16px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
+.cf-head-b { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.cf-id { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.3px; color: var(--text-2); }
+.cf-id span + span::before { content: "·"; margin-right: 14px; color: var(--muted); }
+.cf-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cf-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--muted); }
+.cf-meta > * { display: inline-flex; align-items: center; gap: 5px; }
+.cf-meta a { color: var(--navy-2); font-weight: 600; text-decoration: none; }
+.cf-meta a:hover { text-decoration: underline; }
+.cf-head-n { display: flex; gap: 10px; flex: 0 0 auto; }
+.cf-head-n > div { background: var(--navy-softer); border: 1px solid var(--line-2); border-radius: var(--radius-sm); padding: 8px 14px; min-width: 130px; display: flex; flex-direction: column; }
+.cf-head-n span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+.cf-head-n b { font-size: 17px; color: var(--navy); font-weight: 600; }
+.cf-head-n .ok { background: var(--green-soft); border-color: #CFE7DA; }
+.cf-head-n .ok b { color: var(--green); }
+@media (max-width: 900px) { .cf-head { flex-wrap: wrap; } .cf-head-n { width: 100%; } .cf-head-n > div { flex: 1; } }
+
+/* Ficha: corpo do resumo */
+.cf-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 900px) { .cf-grid { grid-template-columns: 1fr; } }
+.cf-aniv { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); display: grid; gap: 4px; font-size: 12px; color: var(--text-2); }
+.cf-aniv > div { display: flex; align-items: center; gap: 6px; }
+.cf-aniv svg { color: var(--orange); }
+
+/* Contatos (ficha) */
+.ct-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.ct-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow); }
+.ct-card.princ { border-top: 3px solid var(--orange); }
+.ct-card.off { opacity: .6; }
+.ct-info { display: flex; flex-direction: column; gap: 5px; }
+.ct-top { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 4px; }
+.ct-nome { font-weight: 600; color: var(--text); }
+.ct-lin { display: flex; align-items: center; gap: 7px; font-size: 12.3px; color: var(--text-2); min-width: 0; word-break: break-word; }
+.ct-lin svg { color: var(--muted); }
+.ct-nota { font-size: 12px; color: var(--text-2); background: var(--amber-soft); border-radius: var(--radius-sm); padding: 6px 9px; margin-top: 2px; }
+.ct-nota.obs { background: var(--navy-softer); }
+
+/* Cadastro: itens de sede e contato */
+.cf-item { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; margin-bottom: 12px; overflow: hidden; }
+.cf-item.off { opacity: .6; }
+.cf-item > .form-grid { padding: 12px 14px 14px; }
+.cf-item-h { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--navy-softer); border-bottom: 1px solid var(--line-2); flex-wrap: wrap; }
+.cf-item-h b { color: var(--navy); font-size: 13px; }
+.cf-ic { width: 26px; height: 26px; border-radius: 7px; background: #fff; border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; color: var(--navy); flex: 0 0 auto; }
+.cf-ic.av { font-size: 10.5px; font-weight: 700; }
+
+/* Mesclagem */
+.mg-lados { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: stretch; }
+.mg-card { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; padding: 10px 12px; }
+.mg-card.vazio { display: flex; align-items: center; justify-content: center; background: var(--navy-softer); border-style: dashed; }
+.mg-seta { display: flex; align-items: center; color: var(--orange); }
+.mg-sug { padding: 4px 0; font-size: 12.3px; border-bottom: 1px solid var(--line-2); }
+@media (max-width: 700px) { .mg-lados { grid-template-columns: 1fr; } .mg-seta { justify-content: center; transform: rotate(90deg); } }
+.cl-tbl .num { white-space: nowrap; }
+.kv .kv-sep { grid-column: 1 / -1; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line-2); font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.kv dd.kv-sep { display: none; }
+.ct-sec + .ct-sec { margin-top: 16px; }
+.ct-sec-h { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; color: var(--navy); font-size: 12.8px; }
+.ct-sec-h svg { color: var(--orange); }
+/* Larguras de coluna usadas no cadastro mestre (o tema define apenas 2, 3, 4, 6, 8 e 12) */
+.form-grid .c5 { grid-column: span 5; } .form-grid .c7 { grid-column: span 7; } .form-grid .c9 { grid-column: span 9; }
+.form-grid .c10 { grid-column: span 10; } .form-grid .c11 { grid-column: span 11; }

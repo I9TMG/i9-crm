@@ -1,0 +1,19 @@
+/* Estilos específicos do módulo prospeccao */
+.prosp-local { align-self: end; padding-bottom: 10px; }
+
+/* Atalhos de status (A visitar, Contatado, Visitado, Evoluiu, Descartado) */
+.prosp-status { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.prosp-st { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--line); border-left: 3px solid var(--line); border-radius: var(--radius); background: var(--surface); cursor: pointer; font-size: 12.8px; color: var(--text-2); box-shadow: var(--shadow); }
+.prosp-st:hover { border-color: #C9D5DD; }
+.prosp-st b { font-size: 14px; color: var(--navy); font-variant-numeric: tabular-nums; }
+.prosp-st.on { background: var(--navy-soft); border-color: #B9CDD8; color: var(--navy); font-weight: 600; }
+.prosp-st.st-avisitar { border-left-color: var(--amber); }
+.prosp-st.st-contatado { border-left-color: var(--blue); }
+.prosp-st.st-visitado { border-left-color: var(--green); }
+.prosp-st.st-evoluiu { border-left-color: var(--navy); }
+.prosp-st.st-descartado { border-left-color: var(--muted); }
+
+/* Evolução para o funil (Abrir STO) */
+.prosp-evolucao { background: var(--navy-softer); }
+.prosp-evo-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.8px; }
+.prosp-evo-txt { flex: 1; min-width: 240px; }

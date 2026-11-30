@@ -103,7 +103,7 @@
   /* ---------- Propostas ---------- */
   R.valorTotal = p => U.sum(Object.values(p.valores || {}));
   R.resultado = p => { // 'aberta' | 'ganha' | 'perdida'
-    if (p.categoria === 'CAPEX') { const s = p.statusCapex || ''; return s === 'Declinada' || s === 'Cancelada' ? 'perdida' : p.status === 'Aprovada' ? 'ganha' : 'aberta'; }
+    if (p.categoria === 'CAPEX' && (p.statusCapex === 'Declinada' || p.statusCapex === 'Cancelada')) return 'perdida';
     const st = DB.all('listas').find(l => l.tipo === 'statusProposta' && l.nome === p.status);
     return (st && st.resultado) || (p.status === 'Aprovada' ? 'ganha' : ['Reprovada', 'Declinada', 'Cancelada'].includes(p.status) ? 'perdida' : 'aberta');
   };
@@ -112,7 +112,10 @@
   R.anoProposta = p => U.ano(p.dataEntrada || (p.criadoEm || '').slice(0, 10));
   R.diasElaboracao = p => (p.dataEntrada && p.dataEnvio ? U.dias(p.dataEntrada, p.dataEnvio) : null);
   R.faixaValor = v => { if (!v) return null; return R.lista('faixaValor').find(f => v > U.num(f.min) && (f.max === null || f.max === undefined || f.max === '' || v <= U.num(f.max))) || null; };
-  R.propostasAtivas = categoria => DB.all('propostas').filter(p => !p.arquivada && (!categoria || p.categoria === categoria));
+  /** Registros reais: exclui as linhas de EXEMPLO (exemplo: true), que servem só para demonstrar o preenchimento e não entram em indicadores. */
+  R.reais = store => DB.all(store).filter(x => !x.exemplo);
+  R.ops = () => R.reais('oportunidades');
+  R.propostasAtivas = (categoria, comExemplo) => DB.all('propostas').filter(p => !p.arquivada && (comExemplo || !p.exemplo) && (!categoria || p.categoria === categoria));
   R.etapaDaProposta = p => { const op = DB.get('oportunidades', p.oportunidadeId); return op ? op.etapaId : ''; };
 
   /** Código da proposta no padrão existente: códigoCliente + sequência (2) + ano (2). Ex.: AM_34 + 01 + 26. */
@@ -169,7 +172,7 @@
     if (!cps.length) return [];
     const feitos = U.groupBy(DB.all('atividades').filter(a => a.categoria === 'Pós-venda' && a.propostaId && a.checkpointDias), a => a.propostaId);
     const out = [];
-    DB.all('propostas').forEach(p => {
+    R.reais('propostas').forEach(p => {
       if (p.arquivada || p.posVendaEncerrado || p.categoria !== 'Comercial' || R.resultado(p) !== 'ganha') return;
       const base = p.dataPedido || p.dataEnvio || p.dataEntrada; if (!base) return;
       const f = feitos[p.id] || [];

@@ -1,0 +1,26 @@
+/* Estilos específicos do módulo agenda */
+
+/* Faixa de indicadores (follow-up e pós-venda) */
+.ag-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1250px) { .ag-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .ag-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Selo da linha de EXEMPLO (teste) */
+.ag-ex { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px; font-size: 10px; font-weight: 700; line-height: 16px; letter-spacing: .03em; text-transform: uppercase; vertical-align: middle; background: var(--violet-soft); color: var(--violet); }
+.ag-ex-mini { font-style: normal; font-size: 9px; font-weight: 700; text-transform: uppercase; margin-right: 4px; padding: 0 4px; border-radius: 6px; background: var(--violet-soft); color: var(--violet); }
+
+/* Cadência de pós-venda: um marcador por checkpoint (30/90/180/360) */
+.ag-cad { display: inline-flex; gap: 3px; }
+.ag-cad i { font-style: normal; font-size: 9.5px; font-weight: 700; min-width: 24px; text-align: center; padding: 1px 3px; border-radius: 4px; background: var(--line-2); color: var(--muted); font-variant-numeric: tabular-nums; }
+.ag-cad i.ok { background: var(--green-soft); color: var(--green); }
+.ag-cad i.late { background: var(--red-soft); color: var(--red); }
+
+/* Contexto da oportunidade/proposta nas janelas de registro */
+.ag-ctx { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px 16px; padding: 10px 14px; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--navy-softer); }
+.ag-ctx > div { min-width: 0; }
+.ag-ctx span.muted { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; }
+.ag-ctx b { font-size: 13px; font-weight: 600; }
+
+/* Aniversários em grade (página de follow-up) */
+.ag-aniv { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); column-gap: 16px; }
+.ag-topo { align-items: start; }

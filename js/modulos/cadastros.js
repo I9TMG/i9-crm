@@ -80,68 +80,48 @@
   /* ---------- Cadastro de clientes (mestre) ---------- */
   function CadClientes() {
     DB.useDB();
-    const { f, set, limpar, ativos } = UI.useFiltros({ q: '', status: '', seg: '', uf: '', vend: '' }, 'cadcli');
-    const [merge, setMerge] = useState(false);
+    const { f, set, limpar, ativos } = UI.useFiltros({ q: '', status: '', seg: '', origem: '', uf: '', vend: '' }, 'cadcli');
     const idx = R.idx();
     const rows = useMemo(() => {
       const t = U.normTxt(f.q); const dg = U.soDigitos(f.q);
-      return DB.all('clientes').filter(c => (!t || U.normTxt([c.nomeFantasia, c.razaoSocial, c.codigo].join(' ')).includes(t) || (dg.length >= 3 && U.soDigitos(c.cnpj).includes(dg)))
-        && (!f.status || c.status === f.status) && (!f.seg || c.segmentoId === f.seg) && (!f.uf || c.uf === f.uf || (idx.sedesPorCliente[c.id] || []).some(s => s.uf === f.uf)) && (!f.vend || c.vendedorId === f.vend) && R.doUsuario(c));
+      return DB.all('clientes').filter(c => (!t || U.normTxt([c.nomeFantasia, c.razaoSocial, c.codigo].join(' ')).includes(t) || (dg.length >= 3 && [c.cnpj].concat((idx.sedesPorCliente[c.id] || []).map(s => s.cnpj)).some(x => U.soDigitos(x).includes(dg))))
+        && (!f.status || c.status === f.status) && (!f.seg || c.segmentoId === f.seg || (c.segmentosSecundarios || []).includes(f.seg)) && (!f.origem || c.origemId === f.origem)
+        && (!f.uf || c.uf === f.uf || (idx.sedesPorCliente[c.id] || []).some(s => s.uf === f.uf)) && (!f.vend || c.vendedorId === f.vend) && R.doUsuario(c));
     }, [DB.version, f]);
     const exportar = () => U.exportarExcel('Cadastro_Clientes_' + U.hoje() + '.xlsx', [{ nome: 'Clientes', linhas: rows, colunas: [
-      { t: 'Código', v: c => c.codigo }, { t: 'Nome fantasia', v: c => c.nomeFantasia }, { t: 'Razão social', v: c => c.razaoSocial }, { t: 'CNPJ', v: c => c.cnpj }, { t: 'Segmento', v: c => R.nomeLista(c.segmentoId) },
-      { t: 'Endereço', v: c => c.endereco }, { t: 'Cidade', v: c => c.cidade }, { t: 'UF', v: c => c.uf }, { t: 'País', v: c => c.pais }, { t: 'Telefone', v: c => c.telefone }, { t: 'E-mail', v: c => c.email },
-      { t: 'Responsável comercial', v: c => R.nomeUsuario(c.vendedorId) }, { t: 'Origem', v: c => R.nomeLista(c.origemId) }, { t: 'Status', v: c => c.status }, { t: 'Sedes', v: c => (idx.sedesPorCliente[c.id] || []).length }, { t: 'Contatos', v: c => (idx.contatosPorCliente[c.id] || []).length }, { t: 'Observações', v: c => c.observacoes }] },
-      { nome: 'Sedes', linhas: DB.all('sedes'), colunas: [{ t: 'Cliente', v: s => R.nomeCliente(s.clienteId) }, { t: 'Sede', v: s => s.nome }, { t: 'Tipo', v: s => s.tipo }, { t: 'CNPJ', v: s => s.cnpj }, { t: 'Cidade', v: s => s.cidade }, { t: 'UF', v: s => s.uf }, { t: 'Região', v: s => U.regiao(s.uf) }, { t: 'Ativa', v: s => s.ativo === false ? 'Não' : 'Sim' }] },
-      { nome: 'Contatos', linhas: DB.all('contatos'), colunas: [{ t: 'Cliente', v: c => R.nomeCliente(c.clienteId) }, { t: 'Nome', v: c => c.nome }, { t: 'Cargo', v: c => c.cargo }, { t: 'Área', v: c => c.area }, { t: 'Papel', v: c => c.papel }, { t: 'Celular', v: c => c.celular || c.telefone }, { t: 'E-mail', v: c => c.email }, { t: 'Ativo', v: c => c.ativo === false ? 'Não' : 'Sim' }] }]);
+      { t: 'Código', v: c => c.codigo }, { t: 'Nome fantasia', v: c => c.nomeFantasia }, { t: 'Razão social', v: c => c.razaoSocial }, { t: 'CNPJ', v: c => c.cnpj }, { t: 'Segmento', v: c => R.nomeLista(c.segmentoId) }, { t: 'Segmentos adicionais', v: c => (c.segmentosSecundarios || []).map(R.nomeLista).join(', ') },
+      { t: 'Endereço', v: c => c.endereco }, { t: 'Cidade', v: c => c.cidade }, { t: 'UF', v: c => c.uf }, { t: 'País', v: c => c.pais }, { t: 'Telefone', v: c => c.telefone }, { t: 'E-mail', v: c => c.email }, { t: 'Site', v: c => c.site }, { t: 'Pasta na nuvem', v: c => c.pastaNuvem },
+      { t: 'Responsável comercial', v: c => R.nomeUsuario(c.vendedorId) }, { t: 'Origem', v: c => R.nomeLista(c.origemId) }, { t: 'Status', v: c => c.status }, { t: 'Análise de crédito', v: c => c.analiseCredito }, { t: 'Limite de crédito (R$)', v: c => c.limiteCredito }, { t: 'Validade da análise', v: c => c.validadeCredito },
+      { t: 'Cadastrado em', v: c => c.dataCadastro }, { t: 'Sedes', v: c => (idx.sedesPorCliente[c.id] || []).length }, { t: 'Contatos', v: c => (idx.contatosPorCliente[c.id] || []).length }, { t: 'Observações', v: c => c.observacoes }, { t: 'Exemplo (teste)', v: c => c.exemplo ? 'Sim' : '' }] },
+      { nome: 'Sedes', linhas: DB.all('sedes'), colunas: [{ t: 'Cliente', v: s => R.nomeCliente(s.clienteId) }, { t: 'Sede', v: s => s.nome }, { t: 'Tipo', v: s => s.tipo }, { t: 'CNPJ', v: s => s.cnpj }, { t: 'Logradouro', v: s => s.logradouro }, { t: 'CEP', v: s => s.cep }, { t: 'Cidade', v: s => s.cidade }, { t: 'UF', v: s => s.uf }, { t: 'Região', v: s => U.regiao(s.uf) }, { t: 'Segmento', v: s => R.nomeLista(s.segmentoId) }, { t: 'Responsável', v: s => R.nomeUsuario(s.vendedorId) }, { t: 'Observações', v: s => s.observacoes }, { t: 'Ativa', v: s => s.ativo === false ? 'Não' : 'Sim' }] },
+      { nome: 'Contatos', linhas: DB.all('contatos'), colunas: [{ t: 'Cliente', v: c => R.nomeCliente(c.clienteId) }, { t: 'Sede', v: c => (DB.get('sedes', c.sedeId) || {}).nome || '' }, { t: 'Nome', v: c => c.nome }, { t: 'Cargo', v: c => c.cargo }, { t: 'Área', v: c => c.area }, { t: 'Papel', v: c => c.papel }, { t: 'Celular', v: c => c.celular }, { t: 'Telefone', v: c => c.telefone }, { t: 'E-mail', v: c => c.email }, { t: 'LinkedIn', v: c => c.linkedin }, { t: 'Aniversário', v: c => c.aniversario }, { t: 'Notas pessoais', v: c => c.notas }, { t: 'Observações', v: c => c.observacoes }, { t: 'Principal', v: c => c.principal ? 'Sim' : '' }, { t: 'Ativo', v: c => c.ativo === false ? 'Não' : 'Sim' }] }]);
     const cols = [
       { k: 'codigo', t: 'Código', r: c => html`<span class="num small">${c.codigo}</span>` },
-      { k: 'nomeFantasia', t: 'Nome fantasia', r: c => html`<div><b style=${{ fontWeight: 600 }}>${c.nomeFantasia}</b>${c.razaoSocial !== c.nomeFantasia && html`<div class="small muted ellipsis" style=${{ maxWidth: 300 }}>${c.razaoSocial}</div>`}</div>` },
+      { k: 'nomeFantasia', t: 'Nome fantasia', r: c => html`<div><b style=${{ fontWeight: 600 }}>${c.nomeFantasia}</b>${c.exemplo && html` <${Badge} c="violet" title="Linha de teste: não entra em contagens nem indicadores">Exemplo</${Badge}>`}${c.razaoSocial !== c.nomeFantasia && html`<div class="small muted ellipsis" style=${{ maxWidth: 300 }}>${c.razaoSocial}</div>`}</div>` },
       { k: 'cnpj', t: 'CNPJ', r: c => c.cnpj || html`<span class="muted">—</span>` },
-      { k: 'seg', t: 'Segmento', v: c => R.nomeLista(c.segmentoId), r: c => R.nomeLista(c.segmentoId) },
+      { k: 'seg', t: 'Segmento', v: c => R.nomeLista(c.segmentoId), r: c => html`<span class="row" style=${{ gap: 6, flexWrap: 'nowrap' }}><span class="dot" style=${{ background: R.corSegmento(c.segmentoId) }}></span>${R.nomeLista(c.segmentoId)}${(c.segmentosSecundarios || []).length > 0 && html`<span class="small muted" title=${c.segmentosSecundarios.map(R.nomeLista).join(', ')}>+${c.segmentosSecundarios.length}</span>`}</span>` },
+      { k: 'origem', t: 'Origem', v: c => R.nomeLista(c.origemId), r: c => html`<span class="small">${R.nomeLista(c.origemId) || '—'}</span>` },
       { k: 'local', t: 'Cidade/UF', v: c => c.cidade, r: c => [c.cidade, c.uf].filter(Boolean).join('/') || '—' },
       { k: 'vend', t: 'Responsável', v: c => R.nomeUsuario(c.vendedorId), r: c => R.curtoUsuario(c.vendedorId) || html`<span class="muted">—</span>` },
       { k: 'sedes', t: 'Sedes', al: 'r', v: c => (idx.sedesPorCliente[c.id] || []).length, r: c => (idx.sedesPorCliente[c.id] || []).length },
       { k: 'cts', t: 'Contatos', al: 'r', v: c => (idx.contatosPorCliente[c.id] || []).length, r: c => (idx.contatosPorCliente[c.id] || []).length },
       { k: 'status', t: 'Status', r: c => html`<${Status} s=${c.status}/>` },
-      { k: 'acoes', t: '', nosort: true, r: c => html`<${Btn} sm v="ghost" icon="eye" title="Consultar" onClick=${() => CRM.abrir('clienteFicha', { id: c.id })}/><${Btn} sm v="ghost" icon="edit" title="Editar" onClick=${() => CRM.abrir('clienteForm', { id: c.id })}/>
+      { k: 'acoes', t: '', nosort: true, r: c => html`<${Btn} sm v="ghost" icon="eye" title="Consultar ficha" onClick=${() => CRM.abrir('clienteFicha', { id: c.id })}/><${Btn} sm v="ghost" icon="edit" title="Editar" onClick=${() => CRM.abrir('clienteForm', { id: c.id })}/>
+        <${Btn} sm v="ghost" icon="merge" title="Mesclar outro cadastro neste cliente" onClick=${() => CRM.abrir('clienteMesclar', { destino: c.id })}/>
         ${c.status === 'Inativo' ? html`<${Btn} sm v="ghost" icon="restore" title="Reativar" onClick=${() => { DB.save('clientes', { ...c, status: 'Ativo' }, { resumo: 'Cliente reativado' }); UI.toast('Cliente reativado.', 'ok'); }}/>` : html`<${Btn} sm v="ghost" icon="ban" title="Inativar" onClick=${async () => { if (await UI.confirmar(`Inativar "${c.nomeFantasia}"? O histórico é preservado.`, { ok: 'Inativar' })) { DB.save('clientes', { ...c, status: 'Inativo' }, { resumo: 'Cliente inativado' }); UI.toast('Cliente inativado.', 'ok'); } }}/>`}` },
     ];
+    const nReais = rows.filter(c => !c.exemplo).length;
     return html`<div>
-      <${Filtros} ativos=${ativos} limpar=${limpar} right=${html`<${Btn} icon="merge" onClick=${() => setMerge(true)}>Mesclar duplicados</${Btn}><${Btn} icon="download" onClick=${exportar}>Excel</${Btn}><${Btn} v="primary" icon="plus" onClick=${() => CRM.abrir('clienteForm', {})}>Novo cliente</${Btn}>`}>
+      <${Filtros} ativos=${ativos} limpar=${limpar} right=${html`<${Btn} icon="merge" onClick=${() => CRM.abrir('clienteMesclar', {})}>Mesclar duplicados</${Btn}><${Btn} icon="download" onClick=${exportar}>Excel</${Btn}><${Btn} v="primary" icon="plus" onClick=${() => CRM.abrir('clienteForm', {})}>Novo cliente</${Btn}>`}>
         <${FBusca} value=${f.q} onChange=${v => set('q', v)} placeholder="Nome, razão social, código ou CNPJ"/>
         <${FSel} label="Status" value=${f.status} onChange=${v => set('status', v)} options=${R.STATUS_CLIENTE}/>
         <${FSel} label="Segmento" value=${f.seg} onChange=${v => set('seg', v)} options=${R.opts('segmento')}/>
+        <${FSel} label="Origem" value=${f.origem} onChange=${v => set('origem', v)} options=${R.opts('origem')}/>
         <${FSel} label="UF" value=${f.uf} onChange=${v => set('uf', v)} options=${U.UFS}/>
         <${FSel} label="Responsável" value=${f.vend} onChange=${v => set('vend', v)} options=${R.optsUsuarios()}/>
       </${Filtros}>
-      <${Card} pad=${false} title=${U.int(rows.length) + ' cliente(s)'} sub="Cadastro único — disponível em todos os módulos por seleção"><${Table} cols=${cols} rows=${rows} sortInicial=${{ k: 'nomeFantasia', d: 'asc' }} onRow=${c => CRM.abrir('clienteFicha', { id: c.id })}/></${Card}>
-      ${merge && html`<${Mesclar} onClose=${() => setMerge(false)}/>`}
+      <${Card} pad=${false} title=${U.int(nReais) + ' cliente(s)'} sub="Cadastro único: o mesmo formulário é usado em todos os módulos (botão Novo cliente)"><${Table} cols=${cols} rows=${rows} sortInicial=${{ k: 'nomeFantasia', d: 'asc' }} onRow=${c => CRM.abrir('clienteFicha', { id: c.id })}/></${Card}>
     </div>`;
-  }
-
-  function Mesclar({ onClose }) {
-    DB.useDB();
-    const [dest, setDest] = useState(''); const [orig, setOrig] = useState('');
-    const sugest = useMemo(() => { const g = U.groupBy(DB.all('clientes'), c => U.norm(c.nomeFantasia).slice(0, 8)); return Object.values(g).filter(a => a.length > 1).slice(0, 12); }, [DB.version]);
-    const idx = R.idx();
-    const conta = id => ['propostasPorCliente', 'oppsPorCliente', 'stosPorCliente', 'prospPorCliente', 'atividadesPorCliente', 'contratosPorCliente'].reduce((a, k) => a + (idx[k][id] || []).length, 0);
-    const executar = async () => {
-      if (!dest || !orig) return UI.toast('Escolha os dois clientes.', 'err'); if (dest === orig) return UI.toast('Escolha clientes diferentes.', 'err');
-      const d = DB.get('clientes', dest), o = DB.get('clientes', orig);
-      if (!await UI.confirmar(`Mesclar "${o.nomeFantasia}" em "${d.nomeFantasia}"?\n\nTodas as sedes, contatos, propostas, oportunidades, STO, visitas, atividades e contratos serão transferidos. O cadastro "${o.nomeFantasia}" será removido.`, { perigo: true, ok: 'Mesclar' })) return;
-      ['sedes', 'contatos', 'propostas', 'oportunidades', 'stos', 'prospeccoes', 'atividades', 'contratos'].forEach(s => DB.saveMany(s, DB.all(s).filter(r => r.clienteId === orig).map(r => ({ ...r, clienteId: dest })), { semAuditoria: true }));
-      DB.save('clientes', { ...d, observacoes: [d.observacoes, `Mesclado com "${o.nomeFantasia}" (${o.codigo}) em ${U.data(U.hoje())}.`].filter(Boolean).join('\n') }, { resumo: 'Mesclagem: recebeu ' + o.nomeFantasia });
-      DB.remove('clientes', orig, { resumo: 'Mesclado em ' + d.nomeFantasia }); UI.toast('Clientes mesclados.', 'ok'); onClose();
-    };
-    return html`<${Modal} icon="merge" title="Mesclar clientes duplicados" onClose=${onClose} footer=${html`<div class="spacer"></div><${Btn} onClick=${onClose}>Cancelar</${Btn}><${Btn} v="primary" onClick=${executar}>Confirmar mesclagem</${Btn}>`}>
-      <div class="form-grid">
-        <${Field} c="6" label="Cliente destino (permanece)"><${UI.ClienteSelect} value=${dest} onChange=${setDest} inativos=${true}/></${Field}>
-        <${Field} c="6" label="Cliente de origem (será absorvido)"><${UI.ClienteSelect} value=${orig} onChange=${setOrig} inativos=${true}/></${Field}>
-      </div>
-      ${dest && orig && dest !== orig && html`<div class="notice mt">Resultado: <b>${R.nomeCliente(dest)}</b> ficará com ${(idx.sedesPorCliente[dest] || []).length + (idx.sedesPorCliente[orig] || []).length} sede(s) e receberá ${conta(orig)} registro(s) comerciais de ${R.nomeCliente(orig)}.</div>`}
-      ${sugest.length > 0 && html`<div class="mt"><div class="section-title">Possíveis duplicidades (nomes semelhantes)</div>${sugest.map((g, i) => html`<div key=${i} class="small" style=${{ padding: '3px 0' }}>${g.map((c, j) => html`<span key=${c.id}>${j ? ' · ' : ''}<a href="#" onClick=${e => { e.preventDefault(); j === 0 ? setDest(c.id) : setOrig(c.id); }}>${c.nomeFantasia} (${c.codigo})</a></span>`)}</div>`)}</div>`}
-    </${Modal}>`;
   }
 
   /* ---------- Vendedores e usuários ---------- */
@@ -234,7 +214,7 @@
     DB.useDB();
     const [ed, setEd] = useState(null);
     const rows = DB.all('metas').slice().sort((a, b) => b.ano - a.ano || U.cmp(R.nomeUsuario(a.vendedorId), R.nomeUsuario(b.vendedorId)));
-    const realizado = m => U.sum(DB.all('propostas').filter(p => !p.arquivada && p.categoria === 'Comercial' && R.resultado(p) === 'ganha' && U.ano(p.dataPedido || p.dataEntrada) === Number(m.ano) && (!m.vendedorId || p.vendedorId === m.vendedorId)), R.valorAprovado);
+    const realizado = m => U.sum(R.reais('propostas').filter(p => !p.arquivada && p.categoria === 'Comercial' && R.resultado(p) === 'ganha' && U.ano(p.dataPedido || p.dataEntrada) === Number(m.ano) && (!m.vendedorId || p.vendedorId === m.vendedorId)), R.valorAprovado);
     const salvar = () => {
       if (!ed.ano || !ed.valor) return UI.toast('Informe ano e valor.', 'err');
       if (DB.all('metas').some(m => m.id !== ed.id && Number(m.ano) === Number(ed.ano) && (m.vendedorId || '') === (ed.vendedorId || ''))) return UI.toast('Já existe meta para esse ano/vendedor.', 'err');

@@ -8,10 +8,21 @@
   const { Field, Inp, Sel, Txt, Btn, Modal, Check, Chips, Money, Badge, Icon, Card, Table, Filtros, FSel, FBusca, Status, Kpi } = UI;
 
   const ehAdmin = () => !!DB.cfg('admin', false);
-  const statusExib = p => p.categoria === 'CAPEX' ? (p.statusCapex || 'Capex') : p.status;
+  const statusExib = p => p.categoria === 'CAPEX' ? (p.statusCapex || p.status || 'Capex') : p.status;
+  CRM.statusExib = statusExib;
   const cidadeUF = p => R.localSede(p.sedeId) || (() => { const c = R.cliente(p.clienteId); return c ? [c.cidade, c.uf].filter(Boolean).join('/') : ''; })();
   const ufDe = p => { const s = R.sede(p.sedeId); if (s && s.uf) return s.uf; const c = R.cliente(p.clienteId); return c ? c.uf : ''; };
   CRM.ufProposta = ufDe;
+  /** Potencial CAPEX (mesma conta do R17: valor proposto ou, se vazio, a estimativa da oportunidade). */
+  const estimadoOp = p => U.num((DB.get('oportunidades', p.oportunidadeId) || {}).valorEstimado);
+  const valorCapex = p => R.valorTotal(p) || estimadoOp(p);
+  CRM.valorCapex = valorCapex;
+  CRM.capexSoEstimado = p => !R.valorTotal(p) && estimadoOp(p) > 0;
+  /** Consulta de preço (o R17 deixava fora dos indicadores de CAPEX). */
+  CRM.ehConsulta = p => (DB.get('oportunidades', p.oportunidadeId) || {}).natureza === 'Consulta de preço';
+  const SeloExemplo = () => html`<span class="pr-exemplo" title="Linha de TESTE: não entra em totais, KPIs nem gráficos">Exemplo/Teste</span>`;
+  const SeloND = () => html`<span class="pr-nd" title="O valor veio do CRM R17 só como total, sem detalhamento por tipo de proposta">Não detalhado</span>`;
+  CRM.SeloExemplo = SeloExemplo; CRM.SeloND = SeloND;
 
   /* ---------- Filtro comum de propostas (usado também nos indicadores) ---------- */
   CRM.filtrarPropostas = (categoria, f) => {
@@ -19,13 +30,14 @@
     return DB.all('propostas').filter(p => {
       if (p.categoria !== categoria) return false;
       if (p.arquivada && !f.arquivadas) return false;
+      if (p.exemplo && f.semExemplo) return false; // linha de TESTE: aparece no controle, nunca nos indicadores
       if (!R.doUsuario(p)) return false;
       const ano = R.anoProposta(p);
       if (f.ano && f.ano !== 'todos' && ano !== Number(f.ano)) return false;
       if ((f.ini || f.fim) && !U.noPeriodo(p.dataEntrada, f.ini, f.fim)) return false;
       if (f.vend && p.vendedorId !== f.vend) return false;
       if (f.cli && p.clienteId !== f.cli) return false;
-      if (f.status && statusExib(p) !== f.status) return false;
+      if (f.status && statusExib(p) !== f.status && p.status !== f.status && p.statusCapex !== f.status) return false;
       if (f.res && R.resultado(p) !== f.res) return false;
       if (f.seg) { const op = DB.get('oportunidades', p.oportunidadeId); const c = R.cliente(p.clienteId); if ((op ? op.segmentoId : c && c.segmentoId) !== f.seg) return false; }
       if (f.linha && !(p.linhas || []).includes(f.linha)) return false;
@@ -41,9 +53,9 @@
     const linhas = R.lista('produto', true);
     const op = p => DB.get('oportunidades', p.oportunidadeId) || {};
     const colunas = categoria === 'CAPEX' ? [
-      { t: 'STATUS DA ATIVIDADE CAPEX', v: p => p.statusCapex }, { t: 'CÓDIGO', v: p => p.codigo }, { t: 'DESCRIÇÃO', v: p => p.descricao }, { t: 'EMPRESA', v: p => R.nomeCliente(p.clienteId) },
+      { t: 'STATUS DA PROPOSTA', v: p => p.status }, { t: 'STATUS DA ATIVIDADE CAPEX', v: p => p.statusCapex }, { t: 'CÓDIGO', v: p => p.codigo }, { t: 'DESCRIÇÃO', v: p => p.descricao }, { t: 'EMPRESA', v: p => R.nomeCliente(p.clienteId) },
       { t: 'CIDADE/UF', v: cidadeUF }, { t: 'DATA DE ENTRADA', v: p => p.dataEntrada }, { t: 'DATA LIMITE', v: p => p.dataLimite }, { t: 'DATA DE ENVIO', v: p => p.dataEnvio }, { t: 'RESPONSÁVEL', v: p => R.nomeUsuario(p.vendedorId) },
-      { t: 'FUNIL DE VENDAS', v: p => R.nomeLista(op(p).etapaId) }, { t: 'RESPONSÁVEL (Cliente)', v: p => R.nomeContato(p.contatoId) }, { t: 'PREÇO CAPEX', v: R.valorTotal }, { t: 'OBSERVAÇÕES', v: p => p.observacoes }, { t: 'SEGMENTO', v: p => R.nomeLista(CRM.segmentoProposta(p)) },
+      { t: 'FUNIL DE VENDAS', v: p => R.nomeLista(op(p).etapaId) }, { t: 'RESPONSÁVEL (Cliente)', v: p => R.nomeContato(p.contatoId) }, { t: 'PREÇO CAPEX', v: R.valorTotal }, { t: 'ESTIMATIVA (OPORTUNIDADE)', v: estimadoOp }, { t: 'POTENCIAL (R17)', v: valorCapex }, { t: 'OBSERVAÇÕES', v: p => p.observacoes }, { t: 'SEGMENTO', v: p => R.nomeLista(CRM.segmentoProposta(p)) }, { t: 'EXEMPLO/TESTE', v: p => p.exemplo ? 'Sim' : '' },
     ] : [
       { t: 'STATUS DA PROPOSTA', v: p => p.status }, { t: 'CÓDIGO', v: p => p.codigo }, { t: 'DESCRIÇÃO', v: p => p.descricao }, { t: 'EMPRESA', v: p => R.nomeCliente(p.clienteId) },
       { t: 'CIDADE', v: p => (R.sede(p.sedeId) || {}).cidade || '' }, { t: 'UF', v: ufDe }, { t: 'DATA DE ENTRADA', v: p => p.dataEntrada }, { t: 'DATA LIMITE', v: p => p.dataLimite }, { t: 'DATA DE ENVIO', v: p => p.dataEnvio },
@@ -52,7 +64,7 @@
       { t: 'RESPONSÁVEL (Cliente)', v: p => R.nomeContato(p.contatoId) }, { t: 'CONTATO', v: p => { const c = DB.get('contatos', p.contatoId); return c ? c.celular || c.telefone : ''; } }, { t: 'E-MAIL', v: p => { const c = DB.get('contatos', p.contatoId); return c ? c.email : ''; } },
       ...linhas.map(l => ({ t: 'PREÇO ' + l.nome.toUpperCase(), v: p => (p.valores || {})[l.id] || '' })), { t: 'VALOR NÃO DETALHADO', v: p => (p.valores || {}).nd || '' },
       { t: 'PREÇO TOTAL PROPOSTA', v: R.valorTotal }, { t: 'ENTRADA DO LEAD', v: p => R.nomeLista(op(p).origemId) }, { t: 'OBSERVAÇÕES', v: p => p.observacoes }, { t: 'SEGMENTO', v: p => R.nomeLista(CRM.segmentoProposta(p)) },
-      { t: 'RESULTADO', v: p => R.ROTULO_RESULTADO[R.resultado(p)] }, { t: 'VALOR FECHADO', v: p => p.valorFechado }, { t: 'MOTIVO DA PERDA', v: p => R.nomeLista(p.motivoPerdaId) }, { t: 'DIAS DE ELABORAÇÃO', v: R.diasElaboracao },
+      { t: 'RESULTADO', v: p => R.ROTULO_RESULTADO[R.resultado(p)] }, { t: 'VALOR FECHADO', v: p => p.valorFechado }, { t: 'MOTIVO DA PERDA', v: p => R.nomeLista(p.motivoPerdaId) }, { t: 'DIAS DE ELABORAÇÃO', v: R.diasElaboracao }, { t: 'EXEMPLO/TESTE', v: p => p.exemplo ? 'Sim' : '' },
     ];
     U.exportarExcel((nome || (categoria === 'CAPEX' ? 'Controle_Propostas_CAPEX' : 'Controle_de_Propostas')) + '_' + U.hoje() + '.xlsx', [{ nome: categoria === 'CAPEX' ? 'CAPEX' : 'Controle de propostas', colunas, linhas: rows }]);
   };
@@ -79,7 +91,7 @@
   };
 
   /* ---------- Controle de propostas ---------- */
-  const GRUPOS = [{ v: 'class', l: 'Classificação' }, { v: 'com', l: 'Comercial' }, { v: 'acomp', l: 'Acompanhamento' }, { v: 'res', l: 'Resultado' }];
+  const GRUPOS = [{ v: 'class', l: 'Classificação' }, { v: 'com', l: 'Comercial' }, { v: 'precos', l: 'Preço por tipo' }, { v: 'acomp', l: 'Acompanhamento' }, { v: 'res', l: 'Resultado' }];
   function Controle({ categoria }) {
     DB.useDB();
     const capex = categoria === 'CAPEX';
@@ -88,11 +100,17 @@
     const [grupos, setGrupos] = useState(capex ? ['com', 'acomp'] : ['class', 'com', 'acomp', 'res']);
     const rows = useMemo(() => CRM.filtrarPropostas(categoria, f), [DB.version, f, categoria]);
     const op = p => DB.get('oportunidades', p.oportunidadeId) || {};
-    const statusOpts = capex ? R.lista('statusCapex').map(x => x.nome) : R.lista('statusProposta').map(x => x.nome);
-    const tot = U.sum(rows, R.valorTotal), apr = U.sum(rows, R.valorAprovado), and = rows.filter(p => R.resultado(p) === 'aberta');
+    const statusOpts = capex ? U.uniq(R.lista('statusProposta').map(x => x.nome).concat(R.lista('statusCapex').map(x => x.nome))) : R.lista('statusProposta').map(x => x.nome);
     const g = k => grupos.includes(k);
+    // Totais e KPIs: a linha de EXEMPLO aparece na tabela, mas nunca entra nas contas
+    const reais = rows.filter(p => !p.exemplo), nEx = rows.length - reais.length;
+    const vlr = capex ? valorCapex : R.valorTotal;
+    const tot = U.sum(reais, vlr), apr = U.sum(reais, R.valorAprovado), and = reais.filter(p => R.resultado(p) === 'aberta');
+    // Preço por tipo (colunas da planilha): uma coluna por tipo usado no recorte + "Não detalhado"
+    const tiposUsados = !capex && g('precos') ? R.lista('produto', true).filter(l => rows.some(p => (p.valores || {})[l.id])) : [];
+    const temND = !capex && g('precos') && rows.some(p => (p.valores || {}).nd);
     const cols = [
-      { k: 'codigo', grp: 'Identificação', t: 'Código', r: p => html`<span class="num small strong">${p.codigo || html`<span class="muted">—</span>`}</span>` },
+      { k: 'codigo', grp: 'Identificação', t: 'Código', r: p => html`<span class="num small strong">${p.codigo || html`<span class="muted">—</span>`}</span>${p.exemplo && html`<div><${SeloExemplo}/></div>`}` },
       { k: 'dataEntrada', grp: 'Identificação', t: 'Entrada', r: p => U.data(p.dataEntrada) },
       { k: 'cliente', grp: 'Identificação', t: 'Cliente', v: p => R.nomeCliente(p.clienteId), r: p => html`<div style=${{ maxWidth: 190 }}><div class="ellipsis strong">${R.nomeCliente(p.clienteId)}</div><div class="small muted ellipsis">${cidadeUF(p)}</div></div>` },
       { k: 'descricao', grp: 'Identificação', t: 'Descrição', r: p => html`<div class="ellipsis" style=${{ maxWidth: 260 }} title=${p.descricao}>${p.descricao}</div>` },
@@ -102,11 +120,16 @@
         { k: 'seg', grp: 'Classificação', t: 'Segmento', v: p => R.nomeLista(CRM.segmentoProposta(p)), r: p => html`<span class="small">${R.nomeLista(CRM.segmentoProposta(p))}</span>` },
         { k: 'origem', grp: 'Classificação', t: 'Origem', v: p => R.nomeLista(op(p).origemId), r: p => html`<span class="small">${R.nomeLista(op(p).origemId)}</span>` }] : []),
       ...(g('com') ? [
-        { k: 'valor', grp: 'Comercial', t: capex ? 'Valor CAPEX' : 'Valor proposto', al: 'r', v: R.valorTotal, r: p => html`<${UI.Money$} v=${R.valorTotal(p) || null}/>` },
+        { k: 'valor', grp: 'Comercial', t: capex ? 'Valor CAPEX' : 'Valor proposto', al: 'r', v: vlr, r: p => capex && CRM.capexSoEstimado(p) ? html`<span class="num nowrap" title="Sem valor proposto: estimativa da oportunidade (como no R17)">${U.brl(valorCapex(p))}</span><div class="small muted">estimado</div>`
+          : html`<${UI.Money$} v=${R.valorTotal(p) || null}/>${(p.valores || {}).nd ? html`<div><${SeloND}/></div>` : null}` },
         { k: 'dataLimite', grp: 'Comercial', t: 'Data limite', r: p => html`<span class=${R.resultado(p) === 'aberta' && !p.dataEnvio && p.dataLimite && p.dataLimite < U.hoje() ? 'delta-down' : ''}>${U.data(p.dataLimite)}</span>` },
         { k: 'dataEnvio', grp: 'Comercial', t: 'Envio', r: p => U.data(p.dataEnvio) }] : []),
+      ...tiposUsados.map(l => ({ k: 'pt_' + l.id, grp: 'Preço por tipo', t: l.nome, al: 'r', v: p => U.num((p.valores || {})[l.id]), r: p => (p.valores || {})[l.id] ? html`<span class="num nowrap small">${U.brl(p.valores[l.id])}</span>` : html`<span class="muted">—</span>` })),
+      ...(temND ? [{ k: 'pt_nd', grp: 'Preço por tipo', t: 'Não detalhado', al: 'r', v: p => U.num((p.valores || {}).nd), r: p => (p.valores || {}).nd ? html`<span class="num nowrap small">${U.brl(p.valores.nd)}</span><div><${SeloND}/></div>` : html`<span class="muted">—</span>` }] : []),
       ...(g('acomp') ? [
-        { k: 'status', grp: 'Acompanhamento', t: capex ? 'Status atividade' : 'Status', v: statusExib, r: p => html`<${Status} s=${statusExib(p)}/>` },
+        ...(capex ? [{ k: 'status', grp: 'Acompanhamento', t: 'Status', v: p => p.status, r: p => html`<${Status} s=${p.status}/>` },
+          { k: 'statusCapex', grp: 'Acompanhamento', t: 'Status atividade', v: p => p.statusCapex, r: p => p.statusCapex ? html`<${Status} s=${p.statusCapex}/>` : html`<span class="muted">—</span>` }]
+          : [{ k: 'status', grp: 'Acompanhamento', t: 'Status', v: statusExib, r: p => html`<${Status} s=${statusExib(p)}/>` }]),
         ...(!capex ? [{ k: 'elab', grp: 'Acompanhamento', t: 'Elaboração', v: p => p.statusElaboracao, r: p => p.statusElaboracao ? html`<${Status} s=${p.statusElaboracao}/>` : html`<span class="muted">—</span>` }] : []),
         { k: 'etapa', grp: 'Acompanhamento', t: 'Funil', v: p => R.ordemEtapa(op(p).etapaId), r: p => html`<span class="small">${R.nomeLista(op(p).etapaId)}</span>` }] : []),
       ...(g('res') && !capex ? [
@@ -127,7 +150,7 @@
         <${FBusca} value=${f.q} onChange=${v => set('q', v)} placeholder="Código, descrição, cliente ou observação"/>
         <${Field} label="Cliente" className="wide"><${UI.ClienteSelect} value=${f.cli} onChange=${v => set('cli', v)} inativos=${true}/></${Field}>
         <${FSel} label="Responsável" value=${f.vend} onChange=${v => set('vend', v)} options=${R.optsUsuarios()}/>
-        <${FSel} label=${capex ? 'Status atividade' : 'Status'} value=${f.status} onChange=${v => set('status', v)} options=${statusOpts}/>
+        <${FSel} label=${capex ? 'Status (proposta ou atividade)' : 'Status'} value=${f.status} onChange=${v => set('status', v)} options=${statusOpts}/>
         ${!capex && html`<${FSel} label="Resultado" value=${f.res} onChange=${v => set('res', v)} options=${[{ v: 'aberta', l: 'Em andamento' }, { v: 'ganha', l: 'Aprovada' }, { v: 'perdida', l: 'Perdida' }]}/>`}
         <${FSel} label="Segmento" value=${f.seg} onChange=${v => set('seg', v)} options=${R.opts('segmento')}/>
         ${!capex && html`<${FSel} label="Tipo" value=${f.linha} onChange=${v => set('linha', v)} options=${R.opts('produto')}/>`}
@@ -136,15 +159,16 @@
         <div class="field" style=${{ minWidth: 0, flex: '0 0 auto', justifyContent: 'flex-end' }}><${Check} checked=${f.arquivadas} onChange=${v => set('arquivadas', v)} label="Arquivadas"/></div>
       </${Filtros}>
       <div class="grid g4 mb">
-        <${Kpi} label="Propostas" value=${U.int(rows.length)} foot=${f.ano === 'todos' ? 'todos os anos' : 'ano ' + f.ano}/>
-        <${Kpi} label=${capex ? 'Potencial CAPEX' : 'Valor proposto'} value=${U.brlK(tot)} small/>
-        <${Kpi} label="Em andamento" value=${U.int(and.length)} foot=${U.brlK(U.sum(and, R.valorTotal))}/>
-        ${capex ? html`<${Kpi} label="Concluídas / enviadas" value=${U.int(rows.filter(p => ['Concluído', 'Entregue/Enviado'].includes(p.statusCapex)).length)}/>` : html`<${Kpi} label="Valor aprovado" value=${U.brlK(apr)} small accent foot=${rows.filter(p => R.resultado(p) === 'ganha').length + ' aprovada(s) entre as propostas do filtro'}/>`}
+        <${Kpi} label="Propostas" value=${U.int(reais.length)} foot=${(f.ano === 'todos' ? 'todos os anos' : 'ano ' + f.ano) + (nEx ? ' · exemplo não contado' : '')}/>
+        <${Kpi} label=${capex ? 'Potencial CAPEX' : 'Valor proposto'} value=${U.brlK(tot)} small foot=${capex ? 'valor proposto ou estimativa' : null}/>
+        <${Kpi} label="Em andamento" value=${U.int(and.length)} foot=${U.brlK(U.sum(and, vlr))}/>
+        ${capex ? html`<${Kpi} label="Concluídas / enviadas" value=${U.int(reais.filter(p => ['Concluído', 'Entregue/Enviado'].includes(p.statusCapex) || p.status === 'Entregue/Enviado').length)} foot=${U.int(reais.filter(p => R.resultado(p) === 'perdida').length) + ' declinada(s) / cancelada(s) / reprovada(s)'}/>` : html`<${Kpi} label="Valor aprovado" value=${U.brlK(apr)} small accent foot=${reais.filter(p => R.resultado(p) === 'ganha').length + ' aprovada(s) entre as propostas do filtro'}/>`}
       </div>
+      ${nEx > 0 && html`<div class="notice mb pr-aviso-ex"><${SeloExemplo}/><span>A linha de exemplo aparece na tabela para mostrar o preenchimento completo, mas não entra em totais, KPIs nem gráficos.</span></div>`}
       <${Card} pad=${false} title=${capex ? 'Controle de propostas CAPEX' : 'Controle de propostas'} sub="Clique na linha para ver os detalhes · clique no cabeçalho para ordenar"
         right=${!capex && html`<span class="small muted">Colunas:</span><${Chips} value=${grupos} onChange=${setGrupos} options=${GRUPOS}/>`}>
-        <${Table} cols=${cols} rows=${rows} sortInicial=${{ k: 'dataEntrada', d: 'desc' }} onRow=${p => CRM.abrir('propostaDetalhe', { id: p.id })} rowClass=${p => p.arquivada ? 'arch' : ''}
-          footer=${rows.length ? cols.map(c => html`<td key=${c.k} style=${{ textAlign: c.al === 'r' ? 'right' : 'left' }}>${c.k === 'codigo' ? 'Total' : c.k === 'valor' ? U.brl(tot) : c.k === 'fechado' ? U.brl(apr) : ''}</td>`) : null}/>
+        <${Table} cols=${cols} rows=${rows} sortInicial=${{ k: 'dataEntrada', d: 'desc' }} onRow=${p => CRM.abrir('propostaDetalhe', { id: p.id })} rowClass=${p => (p.arquivada ? 'arch ' : '') + (p.exemplo ? 'pr-linha-ex' : '')}
+          footer=${rows.length ? cols.map(c => html`<td key=${c.k} style=${{ textAlign: c.al === 'r' ? 'right' : 'left' }}>${c.k === 'codigo' ? (nEx ? 'Total (sem exemplo)' : 'Total') : c.k.startsWith('pt_') ? U.brl(U.sum(reais, p => (p.valores || {})[c.k.slice(3)])) : c.k === 'valor' ? U.brl(tot) : c.k === 'fechado' ? U.brl(apr) : ''}</td>`) : null}/>
       </${Card}>
     </div>`;
   }
@@ -157,8 +181,8 @@
     const [f, setF] = useState(() => {
       if (orig) return JSON.parse(JSON.stringify(orig));
       const cat = (inicial && inicial.categoria) || (base && base.categoria) || 'Comercial';
-      const p = { categoria: cat, codigo: '', oportunidadeId: '', stoId: '', clienteId: '', sedeId: '', contatoId: '', vendedorId: R.vendoComo() || '', responsavelElaboracaoId: '', responsavelAcompId: '', descricao: '', linhas: cat === 'CAPEX' ? [R.idLista('produto', 'Capex')].filter(Boolean) : [], valores: {}, moeda: 'BRL', condicoesComerciais: '', validadeProposta: '', status: cat === 'CAPEX' ? '' : 'Recebida', statusElaboracao: 'Não iniciado', statusCapex: cat === 'CAPEX' ? 'Não iniciado' : '', dataEntrada: U.hoje(), dataLimite: '', dataEnvio: '', dataPedido: '', valorFechado: null, motivoPerdaId: '', margemMeta: null, margemProposta: null, margemFechada: null, justificativaMargem: '', revisao: '', linkProposta: '', linkPasta: '', ocCliente: '', faixaEstimadaId: '', contratoId: '', observacoes: '', arquivada: false, historico: [] };
-      if (base) Object.assign(p, JSON.parse(JSON.stringify(base)), { id: undefined, codigo: '', status: cat === 'CAPEX' ? '' : 'Recebida', statusElaboracao: 'Não iniciado', dataEntrada: U.hoje(), dataEnvio: '', dataPedido: '', valorFechado: null, motivoPerdaId: '', arquivada: false, historico: [], criadoEm: undefined, legado: undefined, origemDado: undefined, stoId: '' });
+      const p = { categoria: cat, codigo: '', oportunidadeId: '', stoId: '', clienteId: '', sedeId: '', contatoId: '', vendedorId: R.vendoComo() || '', responsavelElaboracaoId: '', responsavelAcompId: '', descricao: '', linhas: cat === 'CAPEX' ? [R.idLista('produto', 'Capex')].filter(Boolean) : [], valores: {}, moeda: 'BRL', condicoesComerciais: '', validadeProposta: '', status: 'Recebida', statusElaboracao: 'Não iniciado', statusCapex: cat === 'CAPEX' ? 'Não iniciado' : '', dataEntrada: U.hoje(), dataLimite: '', dataEnvio: '', dataPedido: '', valorFechado: null, motivoPerdaId: '', margemMeta: null, margemProposta: null, margemFechada: null, justificativaMargem: '', revisao: '', linkProposta: '', linkPasta: '', ocCliente: '', faixaEstimadaId: '', contratoId: '', observacoes: '', arquivada: false, historico: [] };
+      if (base) Object.assign(p, JSON.parse(JSON.stringify(base)), { id: undefined, codigo: '', status: 'Recebida', statusCapex: cat === 'CAPEX' ? 'Não iniciado' : '', statusElaboracao: 'Não iniciado', dataEntrada: U.hoje(), dataEnvio: '', dataPedido: '', valorFechado: null, motivoPerdaId: '', arquivada: false, historico: [], criadoEm: undefined, legado: undefined, origemDado: undefined, stoId: '' });
       const out = { ...p, ...(inicial || {}) };
       if (out.clienteId && !out.codigo) out.codigo = R.novoCodigoProposta(out.clienteId, out.dataEntrada);
       if (out.clienteId && !out.sedeId) { const s = (R.idx().sedesPorCliente[out.clienteId] || []).find(x => x.ativo !== false); if (s) out.sedeId = s.id; }
@@ -196,7 +220,7 @@
       ['dataEntrada', 'dataLimite', 'dataEnvio', 'dataPedido', 'validadeProposta'].forEach(k => { if (!U.dataValida(f[k])) e[k] = 'Data inválida'; });
       if (!U.dataValida(op.previsaoFechamento)) e.previsaoFechamento = 'Data inválida';
       if (!U.dataValida(prox.data)) e.prox = 'Data inválida';
-      if (!capex && !f.status) e.status = 'Obrigatório';
+      if (!f.status) e.status = 'Obrigatório';
       if (!capex && !(f.linhas || []).length) e.linhas = 'Selecione ao menos um tipo';
       if (f.dataEnvio && f.dataEntrada && f.dataEnvio < f.dataEntrada) e.dataEnvio = 'Envio anterior à entrada';
       const mudouStatus = !orig || orig.status !== f.status;
@@ -257,9 +281,9 @@
         <${Field} c="4" label="Natureza"><${Sel} value=${op.natureza} onChange=${v => setO('natureza', v)} options=${R.NATUREZAS} vazio=${false}/></${Field}>
       </div></div>`}
       <div class="form-section"><h4>Informações comerciais</h4><div class="form-grid">
-        ${capex ? html`<${Field} c="4" label="Valor CAPEX (R$)"><${Money} value=${(f.valores || {})[f.linhas[0] || 'nd']} onChange=${v => set('valores', { [f.linhas[0] || 'nd']: v })}/></${Field}>`
+        ${capex ? html`<${Field} c="4" label="Valor CAPEX (R$)" hint=${!total && op.valorEstimado ? 'Vazio: o potencial usa a estimativa (' + U.brlK(op.valorEstimado) + ')' : null}><${Money} value=${(f.valores || {})[(f.linhas || [])[0] || 'nd']} onChange=${v => set('valores', { [(f.linhas || [])[0] || 'nd']: v })}/></${Field}>`
           : html`${(f.linhas || []).map(l => html`<${Field} key=${l} c="3" label=${'Valor ' + R.nomeLista(l) + ' (R$)'}><${Money} value=${(f.valores || {})[l]} onChange=${v => set('valores', { ...f.valores, [l]: v })}/></${Field}>`)}
-            ${(f.valores || {}).nd ? html`<${Field} c="3" label="Valor não detalhado (R$)" hint="Histórico sem detalhamento por tipo"><${Money} value=${f.valores.nd} onChange=${v => set('valores', { ...f.valores, nd: v })}/></${Field}>` : null}
+            ${(f.valores || {}).nd ? html`<${Field} c="3" label="Valor não detalhado (R$)" hint="Veio do R17 só como total; distribua pelos tipos se quiser"><${Money} value=${f.valores.nd} onChange=${v => set('valores', { ...f.valores, nd: v })}/></${Field}>` : null}
             ${Object.keys(f.valores || {}).filter(k => k !== 'nd' && !(f.linhas || []).includes(k) && f.valores[k]).map(k => html`<${Field} key=${k} c="3" label=${'Valor ' + R.nomeLista(k) + ' (tipo desmarcado)'}><${Money} value=${f.valores[k]} onChange=${v => set('valores', { ...f.valores, [k]: v })}/></${Field}>`)}
             <${Field} c="3" label="Valor total da proposta"><div class="inp num" style=${{ background: 'var(--navy-softer)', fontWeight: 600 }}>${U.brl(total)}</div></${Field}>`}
         <${Field} c="3" label="Moeda"><${Sel} value=${f.moeda} onChange=${v => set('moeda', v)} options=${R.MOEDAS} vazio=${false}/></${Field}>
@@ -271,7 +295,8 @@
         <${Field} c="12" label="Condições comerciais"><${Inp} value=${f.condicoesComerciais} onChange=${v => set('condicoesComerciais', v)} placeholder="Pagamento, frete, prazo de entrega…"/></${Field}>
       </div></div>
       <div class="form-section"><h4>Acompanhamento</h4><div class="form-grid">
-        ${capex ? html`<${Field} c="4" label="Status da atividade CAPEX"><${Sel} value=${f.statusCapex} onChange=${v => set('statusCapex', v)} options=${R.lista('statusCapex').map(x => x.nome)}/></${Field}>`
+        ${capex ? html`<${Field} c="4" label="Status da proposta" req err=${err.status} hint="Status comercial (o mesmo do R17)"><${Sel} value=${f.status} onChange=${v => set('status', v)} options=${R.lista('statusProposta').map(x => x.nome)} err=${err.status}/></${Field}>
+            <${Field} c="4" label="Status da atividade CAPEX" hint="Andamento da elaboração"><${Sel} value=${f.statusCapex} onChange=${v => set('statusCapex', v)} options=${R.lista('statusCapex').map(x => x.nome)}/></${Field}>`
           : html`<${Field} c="4" label="Status da proposta" req err=${err.status}><${Sel} value=${f.status} onChange=${v => set('status', v)} options=${R.lista('statusProposta').map(x => x.nome)} err=${err.status}/></${Field}>
             <${Field} c="4" label="Status da atividade (elaboração)"><${Sel} value=${f.statusElaboracao} onChange=${v => set('statusElaboracao', v)} options=${R.lista('statusElaboracao').map(x => x.nome)}/></${Field}>`}
         <${Field} c="4" label="Etapa do funil"><${Sel} value=${op.etapaId} onChange=${v => setO('etapaId', v)} options=${etapas.map(e => ({ v: e.id, l: e.nome }))} vazio=${false}/></${Field}>
@@ -326,8 +351,9 @@
         ${!capex && R.resultado(p) === 'ganha' && !ctOrigem && html`<${Btn} icon="contract" onClick=${gerarContrato}>Gerar contrato</${Btn}>`}
         <${Btn} icon="copy" onClick=${() => CRM.acoesProposta.duplicar(p)}>Duplicar</${Btn}><${Btn} v="primary" icon="edit" onClick=${() => CRM.abrir('propostaForm', { id })}>Editar</${Btn}>`}>
       ${p.arquivada && html`<div class="notice warn mb"><${Icon} n="archive" s=${15}/>Proposta arquivada — não aparece nos controles e indicadores.</div>`}
-      <div class="row mb"><${Status} s=${statusExib(p)}/>${!capex && R.ROTULO_RESULTADO[R.resultado(p)] !== p.status && html`<${Status} s=${R.resultado(p)}/>`}${p.statusElaboracao && html`<${Badge}>Elaboração: ${p.statusElaboracao}</${Badge}>`}${capex && html`<${Badge} c="violet">CAPEX</${Badge}>`}
-        <span class="spacer"></span><span class="strong num" style=${{ fontSize: 18, color: 'var(--navy)' }}>${U.brl(R.valorTotal(p))}</span></div>
+      ${p.exemplo && html`<div class="notice mb pr-aviso-ex"><${CRM.SeloExemplo}/><span>Registro de TESTE para mostrar o preenchimento completo. Não entra em totais, KPIs, funil nem gráficos. Pode ser excluído.</span></div>`}
+      <div class="row mb"><${Status} s=${p.status}/>${capex && p.statusCapex && html`<${Badge}>Atividade: ${p.statusCapex}</${Badge}>`}${!capex && R.ROTULO_RESULTADO[R.resultado(p)] !== p.status && html`<${Status} s=${R.resultado(p)}/>`}${p.statusElaboracao && html`<${Badge}>Elaboração: ${p.statusElaboracao}</${Badge}>`}${capex && html`<${Badge} c="violet">CAPEX</${Badge}>`}${(p.valores || {}).nd && html`<${CRM.SeloND}/>`}
+        <span class="spacer"></span><span class="strong num" style=${{ fontSize: 18, color: 'var(--navy)' }}>${U.brl(capex ? CRM.valorCapex(p) : R.valorTotal(p))}</span>${capex && CRM.capexSoEstimado(p) && html`<span class="small muted">estimado</span>`}</div>
       <div class="grid g2">
         <${Card} title="Identificação e classificação"><dl class="kv">
           ${kv('Cliente', html`<a href="#" onClick=${e => { e.preventDefault(); CRM.abrir('clienteFicha', { id: p.clienteId }); }}>${R.nomeCliente(p.clienteId)}</a>`)}${kv('Sede', R.sede(p.sedeId) ? R.sede(p.sedeId).nome + ' — ' + cidadeUF(p) : cidadeUF(p))}
@@ -336,7 +362,7 @@
         </dl></${Card}>
         <${Card} title="Datas e valores"><dl class="kv">
           ${kv('Entrada', U.data(p.dataEntrada))}${kv('Data limite', U.data(p.dataLimite))}${kv('Envio', U.data(p.dataEnvio))}${kv('Dias de elaboração', R.diasElaboracao(p))}${kv('Validade', U.data(p.validadeProposta))}
-          ${Object.keys(p.valores || {}).filter(k => p.valores[k]).map(k => kv('Valor ' + R.nomeLista(k), U.brl(p.valores[k])))}
+          ${Object.keys(p.valores || {}).filter(k => p.valores[k]).map(k => k === 'nd' ? kv('Valor não detalhado', html`${U.brl(p.valores.nd)} <${CRM.SeloND}/>`) : kv('Valor ' + R.nomeLista(k), U.brl(p.valores[k])))}
           ${kv('Estimativa anterior', op.valorEstimado ? U.brl(op.valorEstimado) : R.nomeLista(p.faixaEstimadaId))}${kv('Condições', p.condicoesComerciais)}
           ${!capex && kv('Entrada do pedido', U.data(p.dataPedido))}${!capex && R.resultado(p) === 'ganha' && kv('Valor fechado', U.brl(R.valorAprovado(p)))}${!capex && R.resultado(p) === 'perdida' && kv('Motivo da perda', R.nomeLista(p.motivoPerdaId))}
           ${(p.margemMeta || p.margemProposta || p.margemFechada) ? kv('Margens (meta/prop./fech.)', [p.margemMeta, p.margemProposta, p.margemFechada].map(x => x === null || x === undefined || x === '' ? '—' : x + '%').join(' / ')) : null}

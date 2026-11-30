@@ -7,7 +7,10 @@ CRM_I9TMG/
 ├── index.html                 ← abre o sistema (duplo clique)
 ├── assets/logo.jpg            ← logo oficial (cores #013D59 e #F46F22)
 ├── css/tema.css               ← identidade visual (Segoe UI, paleta da logo)
-├── data/base_estruturacao.js  ← base inicial (só é lida ao clicar em "Carregar base")
+├── css/modulos/*.css          ← estilos específicos de cada módulo
+├── data/base_estruturacao.js  ← base inicial gerada SÓ a partir do CRM R17 (lida ao clicar em "Carregar base")
+├── tools/gerar_base_r17.js    ← gera a base a partir do HTML R17 (node tools/gerar_base_r17.js "<caminho>/crm_i9tmg_offline_R17.html")
+├── tools/cadastros_base.json  ← listas estruturais (status, faixas, tipos…) usadas pelo gerador
 ├── vendor/                    ← React 18, Recharts 2, htm, SheetJS (offline)
 ├── docs/                      ← manual de uso e esta documentação
 └── js/
@@ -68,3 +71,19 @@ A estrutura já está normalizada, com IDs únicos e chaves estrangeiras, e pode
   - importação da planilha original (detecta códigos existentes);
   - modo "Ocultar R$" e visão por vendedor.
 - **Janelas:** ficha do cliente (todas as abas), formulários e detalhes abertos sem erros. O layout responsivo foi verificado em 820 px.
+
+## Reestruturação de 19/11/2026 (mescla R17 + nova versão)
+
+- **Dados:** a base vem somente do CRM R17 (sem a planilha `Controle_de_Propostas_2026`). As oportunidades Capex do R17 viraram propostas `categoria: 'CAPEX'`. Valores de propostas com mais de um tipo ficam em `valores.nd` ("Não detalhado").
+- **Linha de exemplo:** registros com `exemplo: true` (proposta `EX_000126`, cliente "Cliente Exemplo (TESTE)") demonstram o preenchimento e **nunca entram em indicadores**. Use `R.reais(store)`, `R.ops()`, `R.propostasAtivas()` ou `CRM.filtrarPropostas(cat, { semExemplo: true })`.
+- **Dashboard:** abas Visão geral · Vendas e projeção · Indicadores comerciais · Análise de propostas · Equipe e agenda · Comparativos. As fórmulas reproduzem o R17 (`CRM.registrosComerciais()` monta uma linha por oportunidade no formato do R17). Todo indicador abre o drill-down (`CRM.MODAIS.dashDrill`) e cada linha abre a oportunidade.
+- **Contratos:** consumo calculado pela regra do R17 (`CRM.consumoContratoR17`): demandas ganhas pelo consolidado/fechado, demais pelo proposto, mais `demandasLegado`.
+- **Novos campos:** atividades `contatoId` e `posVenda`; propostas `posVendaEncerradoEm`, `dataDecisao`, `valorConsolidado`; oportunidades `dataEfetivacao`, `ultimaInteracao`; sedes `cep`, `vendedorId`, `observacoes`; contatos `observacoes`. Nova janela `CRM.MODAIS.clienteMesclar`.
+
+## Ajustes de 23/11/2026
+
+- **STO é o precursor da proposta:** ao salvar uma STO nova, a linha é criada automaticamente no Controle de Propostas (código = número da STO sem `_STO`, status "Recebida", elaboração "Não iniciado"). "Aprovar p/ elaboração" exige a STO completa (ISO 9001), move a oportunidade para a etapa 3 e abre a linha para o orçamentista. Não há mais "vincular à proposta": o histórico do R17 é ligado pelo código (`XX_nnnnaa_STO` → `XX_nnnnaa`); STO sem código fica só como histórico.
+- **CAPEX na STO:** deixou de ser "tipo de orçamento" e virou a marcação `capex: true` ("Esta proposta é CAPEX"); a linha vai para o Controle CAPEX.
+- **Acompanhamento de proposta** (Propostas › Acompanhamento de proposta): nova tabela `acompanhamentos` `{ propostaId, descricao, responsavelId, dataLimite, concluida, dataConclusao }` (IndexedDB versão 2). Visões em tabela (agrupada por proposta) e calendário.
+- **Radar de prazos:** vermelho = não iniciado · amarelo = iniciado · azul = concluído/entregue · verde = vendido; tamanho da bolha = valor em R$.
+- **Contratos:** aba única, sem subpastas (indicadores gerais ficam no Dashboard).

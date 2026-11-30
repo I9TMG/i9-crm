@@ -1,0 +1,28 @@
+/* Estilos específicos do módulo propostas */
+.pr-exemplo { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; padding: 1px 7px; border-radius: 99px; font-size: 10.5px; font-weight: 700;
+  letter-spacing: .02em; text-transform: uppercase; color: #8A4B00; background: #FFF1D6; border: 1px dashed #E0A458; white-space: nowrap; }
+.pr-nd { display: inline-flex; align-items: center; margin-top: 2px; padding: 1px 7px; border-radius: 99px; font-size: 10.5px; font-weight: 600;
+  color: var(--blue); background: var(--blue-soft); border: 1px solid #C9DCEE; white-space: nowrap; }
+.tbl tr.pr-linha-ex > td { background: repeating-linear-gradient(135deg, #FFFBF2 0 10px, #FFF6E4 10px 20px); }
+.tbl tr.pr-linha-ex > td:first-child { box-shadow: inset 3px 0 0 #E0A458; }
+.pr-aviso-ex { align-items: center; background: #FFFBF2; border-color: #F0DDB5; }
+.pr-aviso-ex .pr-exemplo { margin-top: 0; }
+
+/* Indicadores CAPEX (mesmo conteúdo da tela "Avaliação de Capex" do R17) */
+.cx-hero { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px 20px; border-radius: 10px; color: #fff;
+  background: linear-gradient(120deg, var(--navy) 0%, #1B5674 100%); box-shadow: var(--shadow); }
+.cx-hero-ic { width: 42px; height: 42px; border-radius: 10px; background: rgba(255, 255, 255, .12); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.cx-hero-t { font-size: 15px; font-weight: 600; }
+.cx-hero-s { font-size: 12px; opacity: .75; }
+.cx-hero-nums { margin-left: auto; display: flex; gap: 26px; flex-wrap: wrap; }
+.cx-hero-nums .lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; opacity: .7; font-weight: 600; }
+.cx-hero-nums .v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cx-hero-nums .v.acc { color: #FFB27F; }
+.cx-barras .it { padding: 6px 0; cursor: pointer; border-radius: 6px; }
+.cx-barras .it:hover { background: var(--navy-softer); }
+.cx-barras .top { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; margin-bottom: 4px; }
+.cx-barras .top .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 62%; display: inline-flex; align-items: center; gap: 6px; }
+.cx-barras .top .v { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cx-barras .bar { height: 7px; }
+@media (max-width: 800px) { .cx-hero-nums { margin-left: 0; } }
+.radar-leg { gap: 14px; } .radar-leg .dot { width: 10px; height: 10px; }

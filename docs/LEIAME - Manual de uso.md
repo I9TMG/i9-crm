@@ -5,7 +5,7 @@
 1. Abra a pasta `CRM_I9TMG`.
 2. Dê dois cliques em **`index.html`**. Use o **Microsoft Edge** ou o **Google Chrome**, e não use janela anônima.
 3. Na primeira abertura, escolha uma opção:
-   - **Carregar base**: carrega a base de estruturação, com clientes, sedes, contatos, histórico 2022–2025 e STO do CRM R17, mais as propostas de 2026 da planilha `Controle_de_Propostas_2026` extraída em 16/11/2026.
+   - **Carregar base**: carrega somente os dados do CRM R17 (clientes, sedes, contatos, propostas 2022–2026, STO, prospecção e contratos). Inclui 1 proposta de EXEMPLO (`EX_000126`) que mostra como preencher o Controle de Propostas e não entra nos indicadores.
    - **Iniciar vazio**: carrega somente as listas, os vendedores e o catálogo de equipamentos.
    - **Restaurar backup**: recupera um arquivo `.json` salvo antes.
 
@@ -17,7 +17,7 @@ Não precisa de internet nem de servidor. Todas as bibliotecas estão na pasta `
 
 | Menu | Para que serve |
 |---|---|
-| **Dashboard** | Visão gerencial: propostas, aprovado, conversão, pipeline, contratos, meta, clientes, prospecção e agenda. Use o seletor de ano para comparar com o ano anterior. |
+| **Dashboard** | Visão comercial completa do R17, em abas: Visão geral (alertas, pipeline ponderado, fechado, ciclo, conversão, funil, mix), Vendas e projeção, Indicadores comerciais, Análise de propostas, Equipe e agenda e Comparativos. Clique em qualquer indicador para ver os clientes com valor e etapa; clique no cliente para abrir a oportunidade completa. |
 | **Cadastros** | Base única do sistema: clientes (com sedes e contatos), vendedores, produtos/serviços, equipamentos, segmentos, etapas, origens, motivos de perda, tipos de atividade/visita, status, categorias de contrato, listas do STO, cadência de pós-venda e metas. |
 | **STO** | Solicitações técnicas de orçamento, com equipamentos do catálogo, premissas técnicas, revisões e atualizações. A checagem ISO 9001 aponta o que falta antes de gerar a proposta. |
 | **Propostas** | Controle de propostas com seletor de ano (2022…2027 ou Todos), filtros, colunas por grupo, exportação para Excel, duplicação, arquivamento e histórico. Inclui **Indicadores** e **Radar de prazos**, que reproduz o gráfico RADAR da planilha. |
