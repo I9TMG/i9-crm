@@ -69,6 +69,26 @@
         ${d.length > 9 && html`<div class="small muted">+ ${d.length - 9} outros</div>`}</div></div>`;
   };
 
+  /** Funil de vendas acumulado (cálculo da planilha de referência): cada etapa mostra quantas propostas
+      chegaram até ela ou além, o valor acumulado e a % sobre a etapa anterior.
+      linhas: [{ id, nome, freq, valor }] na ordem das etapas (freq = paradas na etapa). onClick(linha). */
+  G.FunilAcumulado = ({ linhas, onClick }) => {
+    const acum = linhas.map((_, i) => linhas.slice(i).reduce((a, l) => a + l.freq, 0));
+    const vAcum = linhas.map((_, i) => linhas.slice(i).reduce((a, l) => a + U.num(l.valor), 0));
+    const mx = Math.max(1, acum[0] || 0);
+    if (!acum[0]) return html`<div class="empty small">Sem propostas no filtro selecionado.</div>`;
+    return html`<div class="fa">${linhas.map((l, i) => html`<div key=${l.id || i} class=${'fa-lin' + (onClick && acum[i] ? ' clk' : '')} onClick=${() => onClick && acum[i] && onClick(l)}
+        title=${l.nome + ': ' + acum[i] + ' acumuladas (' + l.freq + ' paradas nesta etapa) · ' + U.brl(vAcum[i])}>
+      <div class="fa-rot ellipsis">${l.nome}</div>
+      <div class="fa-area">${acum[i] > 0 && html`<div class="fa-barra" style=${{ width: Math.max(3, acum[i] / mx * 100) + '%', background: i < 6 ? NAVY_GRAD(i) : G.VERDE }}>${U.int(acum[i])}</div>`}</div>
+      <div class="fa-val num">${U.brlK(vAcum[i])}</div>
+      <div class="fa-pct num">${i === 0 ? '' : acum[i - 1] ? U.pct(acum[i] / acum[i - 1], 0) : '0%'}</div>
+    </div>`)}
+      <div class="fa-lin fa-leg"><div></div><div class="small muted" style=${{ textAlign: 'center' }}>propostas acumuladas (chegaram até a etapa ou além)</div><div class="small muted">valor acum.</div><div class="small muted">vs anterior</div></div>
+    </div>`;
+  };
+  const NAVY_GRAD = i => ['#013D59', '#0B4A68', '#1B5674', '#2E6683', '#3F7591', '#5E93AE'][i] || G.NAVY;
+
   /** Funil horizontal (barras centralizadas proporcionais). data: [{nome, qtd, valor}] */
   G.Funil = ({ data, onClick }) => {
     const mx = Math.max(1, ...data.map(d => d.qtd));

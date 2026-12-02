@@ -48,3 +48,5 @@
 .dash-sub { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; min-height: 34px; }
 .dash-mix .dash-bar { font-size: 12px; }
 .dash-matriz td, .dash-matriz th { white-space: nowrap; }
+.dash-funil-f { gap: 8px; }
+.card-h .seg { flex-wrap: nowrap; }

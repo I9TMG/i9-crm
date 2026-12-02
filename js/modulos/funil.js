@@ -97,7 +97,7 @@
      Filtros (paridade com a FilterBar do R17)
      ========================================================= */
   const F0 = { q: '', ano: '', vend: '', seg: '', sit: '', consultas: false, perdidas: false, reg: '', uf: '', cidade: '', tipo: '', nat: '', orig: '', vmin: null, vmax: null, ini: '', fim: '' };
-  const AVANCADOS = ['reg', 'uf', 'cidade', 'tipo', 'nat', 'orig', 'vmin', 'vmax', 'ini', 'fim'];
+  const AVANCADOS = ['reg', 'uf', 'cidade', 'nat', 'orig', 'vmin', 'vmax', 'ini', 'fim'];
   /** modo 'kanban': consultas/perdidas são visões exclusivas (como no R17); 'ind': são inclusões. */
   const filtrarOps = (f, modo = 'kanban') => {
     const t = U.normTxt(f.q || ''), cid = U.normTxt(f.cidade || ''), capexId = R.idLista('produto', 'Capex');
@@ -139,6 +139,7 @@
       <${FSel} label="Ano" value=${f.ano} onChange=${v => set('ano', v)} options=${anos.map(String)}/>
       <${FSel} label="Responsável" value=${f.vend} onChange=${v => set('vend', v)} options=${R.optsUsuarios()}/>
       <${FSel} label="Segmento" value=${f.seg} onChange=${v => set('seg', v)} options=${R.opts('segmento')}/>
+      <${FSel} label="Tipo (unid. de negócio)" value=${f.tipo} onChange=${v => set('tipo', v)} options=${R.opts('produto')}/>
       <${FSel} label="Situação" value=${f.sit} onChange=${v => set('sit', v)} options=${['Aberta', 'Ganha', 'Perdida']} todos="Todas"/>
       <div class="field fn-toggles">
         ${modo === 'kanban' ? html`<${Check} checked=${f.consultas} onChange=${v => set('consultas', v)} label="Ver consultas de preço"/><${Check} checked=${f.perdidas} onChange=${v => set('perdidas', v)} label="Mostrar perdidas"/>`
@@ -152,7 +153,6 @@
         <${FSel} label="Região" value=${f.reg} onChange=${v => set('reg', v)} options=${U.REGIOES} todos="Todas"/>
         <${FSel} label="UF" value=${f.uf} onChange=${v => set('uf', v)} options=${U.UFS} todos="Todas"/>
         <${Field} label="Cidade"><${Inp} value=${f.cidade} onChange=${v => set('cidade', v)} placeholder="Contém…"/></${Field}>
-        <${FSel} label="Tipo" value=${f.tipo} onChange=${v => set('tipo', v)} options=${R.opts('produto')}/>
         <${FSel} label="Natureza" value=${f.nat} onChange=${v => set('nat', v)} options=${R.NATUREZAS} todos="Todas"/>
         <${FSel} label="Origem" value=${f.orig} onChange=${v => set('orig', v)} options=${R.opts('origem')} todos="Todas"/>
         <${Field} label="Valor (R$)" className="fn-faixa"><div class="row" style=${{ flexWrap: 'nowrap', gap: 4 }}><${Inp} type="number" value=${f.vmin} onChange=${v => set('vmin', v)} placeholder="mín."/><span class="muted">a</span><${Inp} type="number" value=${f.vmax} onChange=${v => set('vmax', v)} placeholder="máx."/></div></${Field}>
@@ -518,7 +518,15 @@
     const lim = U.addMeses(U.hoje(), -24);
     const decid = useMemo(() => filtrarOps({ ...F0, consultas: f.consultas, capex: f.capex }, 'ind').filter(o => R.situacaoOp(o) !== 'Aberta' && (o.criadoEm || '').slice(0, 10) >= lim), [DB.version, f.consultas, f.capex]);
     const winHist = U.div(decid.filter(o => R.situacaoOp(o) === 'Ganha').length, decid.length);
-    const porEtapa = etapas.map(e => { const l = abertas.filter(o => o.etapaId === e.id); return { nome: e.nome, qtd: l.length, valor: U.sum(l, R.valorOp), pond: U.sum(l, o => R.valorOp(o) * R.probOp(o) / 100) }; });
+    // projeção calibrada (mesma do Dashboard): estágio + segmento + unidade de negócio, todo o histórico
+    const projCal = useMemo(() => {
+      if (!CRM.registrosComerciais || !CRM.calibracaoHistorica) return null;
+      const regs = CRM.registrosComerciais(); const cal = CRM.calibracaoHistorica(regs.filter(r => !r.consulta && !r.capex && !r.sto));
+      const mapa = Object.fromEntries(regs.map(r => [r.id, r]));
+      return U.sum(abertas, o => { const r = mapa[o.id]; return r ? r.valorFunil * cal.p(r) : R.valorOp(o) * cal.winHist; });
+    }, [DB.version, f]);
+    // funil no formato da planilha: frequência por etapa + acumulado (todas as oportunidades do filtro, inclusive perdidas)
+    const linhasFunil = etapas.map(e => { const l = todas.filter(o => o.etapaId === e.id); return { id: e.id, ordem: e.ordem, nome: e.nome, freq: l.length, valor: U.sum(l, R.valorOp) }; });
     const maxOrd = o => Math.max(R.ordemEtapa(o.etapaId), ...(o.historicoEtapas || []).map(h => R.ordemEtapa(h.etapaId)));
     const alc = etapas.map(e => todas.filter(o => maxOrd(o) >= e.ordem).length);
     const conv = etapas.map((e, i) => ({ nome: e.nome, alcancaram: alc[i], conv: i === 0 ? null : U.div(alc[i], alc[i - 1]) }));
@@ -534,11 +542,12 @@
         <${Kpi} label="Oportunidades abertas" value=${U.int(abertas.length)} foot=${todas.length + ' no total do filtro · ' + semFollow + ' sem follow-up'}/>
         <${Kpi} label="Valor do pipeline" value=${U.brlK(pipe)} accent/>
         <${Kpi} label="Pipeline ponderado" value=${U.brlK(pond)} foot="valor × probabilidade da etapa"/>
-        <${Kpi} label="Projeção pelo histórico" value=${U.brlK(pipe * winHist)} foot=${'conversão real 24 meses: ' + U.pct(winHist)}/>
+        <${Kpi} label="Projeção pelo histórico" value=${U.brlK(projCal !== null ? projCal : pipe * winHist)} foot=${projCal !== null ? 'conversão por estágio, segmento e unid. de negócio' : 'conversão real 24 meses: ' + U.pct(winHist)}/>
         <${Kpi} label="Ganhas / perdidas" value=${ganhas.length + ' / ' + perdidas.length} small foot=${'taxa de ganho: ' + U.pct(U.div(ganhas.length, ganhas.length + perdidas.length))}/>
       </div>
+      <${Card} className="mt" title="Funil de vendas" sub="Acumulado: cada etapa soma as oportunidades que chegaram até ela ou além · respeita os filtros (use Situação para tirar as perdidas) · clique para listar">
+        <${G.FunilAcumulado} linhas=${linhasFunil} onClick=${x => CRM.abrir('funilLista', { titulo: x.nome + ' (acumulado)', ids: todas.filter(o => R.ordemEtapa(o.etapaId) >= x.ordem).map(o => o.id) })}/></${Card}>
       <div class="grid g2 mt">
-        <${Card} title="Oportunidades abertas por etapa" sub="quantidade · valor"><${G.Funil} data=${porEtapa}/></${Card}>
         <${Card} title="Conversão entre etapas" sub="Oportunidades que alcançaram cada etapa (histórico de movimentação)" pad=${false}>
           <${Table} rows=${conv.map((c, i) => ({ ...c, id: i }))} pageSize=${20} cols=${[{ k: 'nome', t: 'Etapa', nosort: true }, { k: 'alcancaram', t: 'Alcançaram', al: 'r', nosort: true }, { k: 'conv', t: 'Conversão da etapa anterior', al: 'r', nosort: true, r: c => c.conv === null ? '—' : html`<div class="row" style=${{ justifyContent: 'flex-end', flexWrap: 'nowrap' }}><span class="num">${U.pct(c.conv)}</span><div style=${{ width: 80 }}><${UI.Bar} v=${c.conv}/></div></div>` }]}/></${Card}>
         <${Card} title="Pipeline por responsável"><${G.Barras} horizontal data=${porVend} series=${[{ k: 'valor', l: 'Pipeline', cor: G.CINZA }, { k: 'pond', l: 'Ponderado', cor: G.NAVY }]} fmt="brl" legenda h=${260} larguraEixo=${150}/></${Card}>
@@ -550,6 +559,20 @@
         { k: 'vend', t: 'Responsável', r: o => R.curtoUsuario(o.vendedorId) }, { k: 'prob', t: 'Prob.', al: 'r', v: R.probOp, r: o => R.probOp(o) + '%' }, { k: 'valor', t: 'Valor', al: 'r', v: R.valorOp, r: o => U.brl(R.valorOp(o)) }, { k: 'dias', t: 'Dias na etapa', al: 'r', v: diasNaEtapa, r: diasNaEtapa }]}/></${Card}>
     </div>`;
   }
+
+  /** Lista de oportunidades (clique no funil). */
+  function FunilLista({ titulo, ids, onClose }) {
+    DB.useDB();
+    const rows = (ids || []).map(id => DB.get('oportunidades', id)).filter(Boolean);
+    return html`<${Modal} size="xl" icon="columns" title=${titulo} sub=${rows.length + ' oportunidade(s) · ' + U.brl(U.sum(rows, R.valorOp)) + ' · clique para abrir'} onClose=${onClose}>
+      <${Table} rows=${rows} pageSize=${25} compact sortInicial=${{ k: 'valor', d: 'desc' }} onRow=${o => CRM.abrir('oportunidade', { id: o.id })} cols=${[
+        { k: 'cod', t: 'Código', v: o => (propPrincipal(o) || {}).codigo || '', r: o => html`<span class="fn-cod">${(propPrincipal(o) || {}).codigo || '—'}</span>` },
+        { k: 'cli', t: 'Cliente', v: o => R.nomeCliente(o.clienteId), r: o => html`<b>${R.nomeCliente(o.clienteId)}</b>` }, { k: 'titulo', t: 'Oportunidade' },
+        { k: 'etapa', t: 'Etapa', v: o => R.ordemEtapa(o.etapaId), r: o => R.nomeLista(o.etapaId) }, { k: 'sit', t: 'Situação', v: R.situacaoOp, r: o => html`<${Status} s=${R.situacaoOp(o)}/>` },
+        { k: 'vend', t: 'Responsável', r: o => R.curtoUsuario(o.vendedorId) }, { k: 'valor', t: 'Valor', al: 'r', v: R.valorOp, r: o => U.brl(R.valorOp(o)) }]}/>
+    </${Modal}>`;
+  }
+  CRM.MODAIS.funilLista = FunilLista;
 
   Object.assign(CRM.ROTAS, { 'funil/kanban': Kanban, 'funil/indicadores': IndicadoresFunil });
 })();

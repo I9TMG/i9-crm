@@ -26,3 +26,17 @@
 .cx-barras .bar { height: 7px; }
 @media (max-width: 800px) { .cx-hero-nums { margin-left: 0; } }
 .radar-leg { gap: 14px; } .radar-leg .dot { width: 10px; height: 10px; }
+
+/* Formulário da proposta: quem preenche cada bloco */
+.pf-legenda { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 12px; color: var(--text-2); padding: 8px 12px; margin-bottom: 12px; background: var(--navy-softer); border-radius: var(--radius-sm); }
+.pf-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.pf-dot.sto { background: #B8C4CC; } .pf-dot.orc { background: var(--orange); } .pf-dot.com { background: var(--navy-2); }
+.pf-sec { border-left: 3px solid var(--line); padding-left: 12px; }
+.pf-sec h4 { display: flex; align-items: center; gap: 8px; }
+.pf-sto { border-left-color: #B8C4CC; }
+.pf-sto.travado { background: #F7F9FA; border-radius: var(--radius-sm); padding-top: 4px; padding-bottom: 6px; }
+.pf-sto.travado .inp, .pf-sto.travado .sel { background: #EEF1F4; color: var(--text-2); cursor: not-allowed; }
+.pf-orc { border-left-color: var(--orange); }
+.pf-com { border-left-color: var(--navy-2); }
+.pf-tag { font-size: 11px; font-weight: 600; text-transform: none; letter-spacing: 0; padding: 2px 8px; border-radius: 99px; background: var(--line-2); color: var(--text-2); }
+.pf-tag.sto { background: #E6EBEE; } .pf-tag.orc { background: var(--orange-soft); color: #B4531A; } .pf-tag.com { background: var(--navy-soft); color: var(--navy); }
