@@ -78,15 +78,29 @@
       DB.save('propostas', { ...p, arquivada: arq, historico: (p.historico || []).concat({ data: U.agora(), usuario: DB.usuarioAtual(), acao: arq ? 'Arquivada' : 'Restaurada' }) }, { resumo: (arq ? 'Arquivada ' : 'Restaurada ') + p.codigo });
       UI.toast(arq ? 'Proposta arquivada.' : 'Proposta restaurada.', 'ok');
     },
+    /** Exclui a proposta definitivamente (qualquer usuário, com confirmação). A STO de origem é mantida para
+        auditoria (ISO), marcada como "Cancelada"; atividades perdem o vínculo; acompanhamentos da proposta são apagados. */
     excluir: async p => {
-      if (!ehAdmin()) return UI.toast('Exclusão definitiva disponível apenas no modo administrador (Backup e dados › Preferências). Use "Arquivar".', 'err');
-      if (!await UI.confirmar(`Excluir definitivamente a proposta ${p.codigo}?\nA exclusão fica registrada no histórico de alterações.`, { perigo: true, palavra: 'EXCLUIR', ok: 'Excluir' })) return;
+      const ctOrigem = DB.all('contratos').find(c => c.propostaOrigemId === p.id);
+      if (ctOrigem) return UI.toast('A proposta ' + p.codigo + ' é a origem do contrato ' + ctOrigem.numero + '. Exclua ou altere o contrato antes.', 'err');
+      const sto = DB.all('stos').find(s => s.propostaId === p.id || s.id === p.stoId);
+      const acomp = DB.all('acompanhamentos').filter(a => a.propostaId === p.id);
+      const msg = `Excluir definitivamente a proposta ${p.codigo}${p.descricao ? ' — ' + p.descricao : ''}?`
+        + (sto ? `\nA STO ${sto.numero} será mantida no histórico como "Cancelada".` : '')
+        + (acomp.length ? `\n${acomp.length} atividade(s) de acompanhamento também serão excluídas.` : '')
+        + '\nA exclusão fica registrada no histórico de alterações e não pode ser desfeita (faça um backup se tiver dúvida).';
+      if (!await UI.confirmar(msg, { perigo: true, palavra: 'EXCLUIR', ok: 'Excluir proposta' })) return false;
       const outras = (R.idx().propostasPorOp[p.oportunidadeId] || []).filter(x => x.id !== p.id);
       DB.saveMany('atividades', DB.all('atividades').filter(a => a.propostaId === p.id).map(a => ({ ...a, propostaId: '' })), { semAuditoria: true });
-      DB.saveMany('stos', DB.all('stos').filter(s => s.propostaId === p.id).map(s => ({ ...s, propostaId: '', situacao: 'Em elaboração' })), { semAuditoria: true });
+      acomp.forEach(a => DB.remove('acompanhamentos', a.id, { silencioso: true, resumo: 'Acompanhamento excluído com a proposta ' + p.codigo }));
+      if (sto) DB.save('stos', { ...sto, propostaId: '', situacao: 'Cancelada', atualizacoes: (sto.atualizacoes || []).concat({ data: U.agora(), usuario: DB.usuarioAtual(), texto: 'Proposta ' + p.codigo + ' excluída — STO cancelada' }) }, { semAuditoria: true, silencioso: true });
       DB.remove('propostas', p.id, { resumo: 'Proposta excluída: ' + p.codigo + ' — ' + p.descricao });
-      if (!outras.length && p.oportunidadeId && !(R.idx().stosPorOp[p.oportunidadeId] || []).length) DB.remove('oportunidades', p.oportunidadeId, { resumo: 'Oportunidade excluída com a proposta ' + p.codigo });
-      UI.toast('Proposta excluída.', 'ok');
+      if (!outras.length && p.oportunidadeId) {
+        const restaSto = (R.idx().stosPorOp[p.oportunidadeId] || []).some(x => x.situacao !== 'Cancelada');
+        if (!restaSto) DB.remove('oportunidades', p.oportunidadeId, { resumo: 'Oportunidade excluída com a proposta ' + p.codigo });
+      }
+      UI.toast('Proposta ' + p.codigo + ' excluída.', 'ok');
+      return true;
     },
   };
 
@@ -138,7 +152,7 @@
         { k: 'motivo', grp: 'Resultado', t: 'Motivo da perda', v: p => R.nomeLista(p.motivoPerdaId), r: p => html`<span class="small">${R.nomeLista(p.motivoPerdaId)}</span>` }] : []),
       { k: 'acoes', t: '', nosort: true, r: p => html`<${Btn} sm v="ghost" icon="eye" title="Detalhes" onClick=${() => CRM.abrir('propostaDetalhe', { id: p.id })}/><${Btn} sm v="ghost" icon="edit" title="Editar" onClick=${() => CRM.abrir('propostaForm', { id: p.id })}/>
         <${Btn} sm v="ghost" icon="copy" title="Duplicar" onClick=${() => CRM.acoesProposta.duplicar(p)}/><${Btn} sm v="ghost" icon=${p.arquivada ? 'restore' : 'archive'} title=${p.arquivada ? 'Restaurar' : 'Arquivar'} onClick=${() => CRM.acoesProposta.arquivar(p)}/>
-        ${ehAdmin() && html`<${Btn} sm v="ghost" icon="trash" title="Excluir" onClick=${() => CRM.acoesProposta.excluir(p)}/>`}` },
+        <${Btn} sm v="ghost" icon="trash" title="Excluir proposta" onClick=${() => CRM.acoesProposta.excluir(p)}/>` },
     ];
     return html`<div>
       <div class="row mb"><${UI.Anos} value=${f.ano} onChange=${v => set('ano', v)} anos=${anos}/>
@@ -195,6 +209,10 @@
     const [prox, setProx] = useState({ acao: '', data: '' });
     const [err, setErr] = useState({});
     const capex = f.categoria === 'CAPEX';
+    const stoOrig = f.stoId ? DB.get('stos', f.stoId) : null;
+    const [desbloq, setDesbloq] = useState(false);
+    /** Proposta originada de STO: o cabeçalho de identificação vem da STO e fica bloqueado (só o administrador desbloqueia). */
+    const travado = !!(orig && stoOrig) && !desbloq;
     const set = (k, v) => setF(x => ({ ...x, [k]: v }));
     const setO = (k, v) => setOp(x => ({ ...x, [k]: v }));
     const total = R.valorTotal(f);
@@ -217,7 +235,7 @@
       if (!(f.descricao || '').trim()) e.descricao = 'Obrigatório';
       if (!f.vendedorId) e.vendedorId = 'Obrigatório';
       if (!f.dataEntrada) e.dataEntrada = 'Obrigatório';
-      ['dataEntrada', 'dataLimite', 'dataEnvio', 'dataPedido', 'validadeProposta'].forEach(k => { if (!U.dataValida(f[k])) e[k] = 'Data inválida'; });
+      ['dataEntrada', 'dataLimite', 'dataEnvio', 'dataPedido'].forEach(k => { if (!U.dataValida(f[k])) e[k] = 'Data inválida'; });
       if (!U.dataValida(op.previsaoFechamento)) e.previsaoFechamento = 'Data inválida';
       if (!U.dataValida(prox.data)) e.prox = 'Data inválida';
       if (!f.status) e.status = 'Obrigatório';
@@ -259,57 +277,56 @@
       else UI.toast(orig ? 'Proposta atualizada.' : 'Proposta cadastrada: ' + salva.codigo, 'ok');
       onSalvo && onSalvo(salva); onClose();
     };
-    const linhasOpts = R.opts('produto');
+    const linhasOpts = R.opts('produto').filter(o => o.v !== R.idLista('produto', 'Capex') || (f.linhas || []).includes(o.v)); // Capex agora é marcação da STO/categoria
     const etapas = R.etapas();
     return html`<${Modal} size="lg" icon=${capex ? 'trending' : 'file'} title=${(orig ? 'Editar proposta ' + orig.codigo : duplicarDe ? 'Duplicar proposta ' + (base && base.codigo) : capex ? 'Nova proposta CAPEX' : 'Nova proposta')} sub=${capex ? 'Controle de propostas CAPEX' : 'Controle de propostas comerciais'} onClose=${onClose}
-      footer=${html`<span class="small muted"><span style=${{ color: 'var(--orange)' }}>*</span> obrigatório</span><div class="spacer"></div><${Btn} onClick=${onClose}>Cancelar</${Btn}><${Btn} v="primary" icon="check" onClick=${salvar}>Salvar proposta</${Btn}>`}>
-      <div class="form-section"><h4>Identificação</h4><div class="form-grid">
-        <${Field} c="8" label="Cliente" req err=${err.clienteId}><${UI.ClienteSelect} value=${f.clienteId} onChange=${escolherCliente} err=${err.clienteId}/></${Field}>
-        <${Field} c="4" label="Número da proposta" req err=${err.codigo} hint="Padrão: código do cliente + sequência + ano"><div class="row" style=${{ flexWrap: 'nowrap' }}><${Inp} value=${f.codigo} onChange=${v => set('codigo', v)} err=${err.codigo}/><${Btn} sm title="Gerar código" onClick=${() => f.clienteId ? set('codigo', R.novoCodigoProposta(f.clienteId, f.dataEntrada)) : UI.toast('Selecione o cliente.', 'err')}>Gerar</${Btn}></div></${Field}>
-        <${Field} c="4" label="Sede / unidade"><${Sel} value=${f.sedeId} onChange=${v => set('sedeId', v)} options=${R.optsSedes(f.clienteId)} placeholder=${f.clienteId ? 'Selecione…' : 'Selecione o cliente'}/></${Field}>
-        <${Field} c="4" label="Contato (responsável no cliente)"><${Sel} value=${f.contatoId} onChange=${v => set('contatoId', v)} options=${R.optsContatos(f.clienteId, f.sedeId)} placeholder=${f.clienteId ? 'Selecione…' : '—'}/></${Field}>
-        <${Field} c="4" label="Data de emissão / entrada" req err=${err.dataEntrada}><${Inp} type="date" value=${f.dataEntrada} onChange=${v => set('dataEntrada', v)} err=${err.dataEntrada}/></${Field}>
-        <${Field} c="12" label="Descrição / objeto da proposta" req err=${err.descricao}><${Inp} value=${f.descricao} onChange=${v => set('descricao', v)} err=${err.descricao}/></${Field}>
-        <${Field} c="4" label="Responsável comercial" req err=${err.vendedorId}><${Sel} value=${f.vendedorId} onChange=${v => set('vendedorId', v)} options=${R.optsUsuarios(f.vendedorId)} err=${err.vendedorId}/></${Field}>
-        <${Field} c="4" label="Responsável pela elaboração"><${Sel} value=${f.responsavelElaboracaoId} onChange=${v => set('responsavelElaboracaoId', v)} options=${R.optsUsuarios(f.responsavelElaboracaoId)}/></${Field}>
-        <${Field} c="4" label="Revisão"><${Inp} value=${f.revisao} onChange=${v => set('revisao', v)} placeholder="ex.: Rev. 02"/></${Field}>
+      footer=${html`${orig && html`<${Btn} v="danger" icon="trash" onClick=${async () => { if (await CRM.acoesProposta.excluir(orig)) onClose(); }}>Excluir</${Btn}>`}<span class="small muted"><span style=${{ color: 'var(--orange)' }}>*</span> obrigatório</span><div class="spacer"></div><${Btn} onClick=${onClose}>Cancelar</${Btn}><${Btn} v="primary" icon="check" onClick=${salvar}>Salvar proposta</${Btn}>`}>
+      <div class="pf-legenda">
+        <span><i class="pf-dot sto"></i>Vem da STO (bloqueado)</span><span><i class="pf-dot orc"></i>Preenchido pelo orçamentista</span><span><i class="pf-dot com"></i>Preenchido pelo comercial</span>
+        <span class="muted"><span style=${{ color: 'var(--orange)' }}>*</span> obrigatório</span></div>
+      <div class=${'form-section pf-sec pf-sto' + (travado ? ' travado' : '')}><h4><${Icon} n="shield" s=${14}/>1. Identificação ${stoOrig ? html`<span class="pf-tag sto">vem da STO <a href="#" onClick=${e => { e.preventDefault(); CRM.abrir('stoForm', { id: stoOrig.id }); }}>${stoOrig.numero}</a></span>` : html`<span class="pf-tag">dados básicos</span>`}
+          ${travado && DB.cfg('admin', false) && html`<span class="spacer"></span><${Btn} sm v="ghost" icon="edit" onClick=${() => setDesbloq(true)}>Desbloquear (admin)</${Btn}>`}</h4>
+        ${travado && html`<div class="small muted mb">Cliente, sede/unidade, número, data de entrada, descrição e responsável comercial foram definidos na STO e não podem ser alterados aqui. Para corrigir, ajuste a STO.</div>`}
+        <div class="form-grid">
+        <${Field} c="8" label="Cliente" req err=${err.clienteId}><${UI.ClienteSelect} value=${f.clienteId} onChange=${escolherCliente} err=${err.clienteId} disabled=${travado}/></${Field}>
+        <${Field} c="4" label="Número da proposta" req err=${err.codigo} hint=${travado ? null : 'Padrão: código do cliente + sequência + ano'}><div class="row" style=${{ flexWrap: 'nowrap' }}><${Inp} value=${f.codigo} onChange=${v => set('codigo', v)} err=${err.codigo} disabled=${travado}/>${!travado && html`<${Btn} sm title="Gerar código" onClick=${() => f.clienteId ? set('codigo', R.novoCodigoProposta(f.clienteId, f.dataEntrada)) : UI.toast('Selecione o cliente.', 'err')}>Gerar</${Btn}>`}</div></${Field}>
+        <${Field} c="5" label="Sede / unidade"><${Sel} value=${f.sedeId} onChange=${v => set('sedeId', v)} options=${R.optsSedes(f.clienteId)} placeholder=${f.clienteId ? 'Selecione…' : 'Selecione o cliente'} disabled=${travado}/></${Field}>
+        <${Field} c="3" label="Data de entrada" req err=${err.dataEntrada}><${Inp} type="date" value=${f.dataEntrada} onChange=${v => set('dataEntrada', v)} err=${err.dataEntrada} disabled=${travado}/></${Field}>
+        <${Field} c="4" label="Responsável comercial" req err=${err.vendedorId}><${Sel} value=${f.vendedorId} onChange=${v => set('vendedorId', v)} options=${R.optsUsuarios(f.vendedorId)} err=${err.vendedorId} disabled=${travado}/></${Field}>
+        <${Field} c="12" label="Descrição / objeto da proposta" req err=${err.descricao}><${Inp} value=${f.descricao} onChange=${v => set('descricao', v)} err=${err.descricao} disabled=${travado}/></${Field}>
       </div></div>
-      ${!capex && html`<div class="form-section"><h4>Classificação</h4><div class="form-grid">
-        <${Field} c="12" label="Tipo da proposta (produtos e serviços)" req err=${err.linhas} hint="Seleção múltipla — o valor é informado por tipo"><${Chips} value=${f.linhas || []} onChange=${v => set('linhas', v)} options=${linhasOpts}/></${Field}>
-        <${Field} c="4" label="Segmento"><${Sel} value=${op.segmentoId} onChange=${v => setO('segmentoId', v)} options=${R.opts('segmento', op.segmentoId)} placeholder=${cli ? 'Do cliente: ' + R.nomeLista(cli.segmentoId) : 'Selecione…'}/></${Field}>
-        <${Field} c="4" label="Origem da oportunidade"><${Sel} value=${op.origemId} onChange=${v => setO('origemId', v)} options=${R.opts('origem', op.origemId)}/></${Field}>
-        <${Field} c="4" label="Natureza"><${Sel} value=${op.natureza} onChange=${v => setO('natureza', v)} options=${R.NATUREZAS} vazio=${false}/></${Field}>
-      </div></div>`}
-      <div class="form-section"><h4>Informações comerciais</h4><div class="form-grid">
+      <div class="form-section pf-sec pf-orc"><h4><${Icon} n="edit" s=${14}/>2. Elaboração <span class="pf-tag orc">preenchido pelo orçamentista</span></h4><div class="form-grid">
+        <${Field} c="4" label="Responsável pela elaboração"><${Sel} value=${f.responsavelElaboracaoId} onChange=${v => set('responsavelElaboracaoId', v)} options=${R.optsUsuarios(f.responsavelElaboracaoId)}/></${Field}>
+        <${Field} c="4" label=${capex ? 'Status da atividade CAPEX' : 'Status da atividade (elaboração)'}>${capex ? html`<${Sel} value=${f.statusCapex} onChange=${v => set('statusCapex', v)} options=${R.lista('statusCapex').map(x => x.nome)}/>` : html`<${Sel} value=${f.statusElaboracao} onChange=${v => set('statusElaboracao', v)} options=${R.lista('statusElaboracao').map(x => x.nome)}/>`}</${Field}>
+        <${Field} c="4" label="Revisão"><${Inp} value=${f.revisao} onChange=${v => set('revisao', v)} placeholder="ex.: Rev. 02"/></${Field}>
+        <${Field} c="6" label="Contato (responsável no cliente)"><${Sel} value=${f.contatoId} onChange=${v => set('contatoId', v)} options=${R.optsContatos(f.clienteId, f.sedeId)} placeholder=${f.clienteId ? 'Selecione…' : '—'}/></${Field}>
+        <${Field} c="3" label="Data limite (cliente)" err=${err.dataLimite}><${Inp} type="date" value=${f.dataLimite} onChange=${v => set('dataLimite', v)}/></${Field}>
+        <${Field} c="3" label="Data de envio" err=${err.dataEnvio} hint="Ao enviar"><${Inp} type="date" value=${f.dataEnvio} onChange=${v => set('dataEnvio', v)} err=${err.dataEnvio}/></${Field}>
+        ${!capex && html`<${Field} c="12" label="Tipo da proposta (produtos e serviços)" req err=${err.linhas} hint="Seleção múltipla — o valor é informado por tipo"><${Chips} value=${f.linhas || []} onChange=${v => set('linhas', v)} options=${linhasOpts}/></${Field}>`}
         ${capex ? html`<${Field} c="4" label="Valor CAPEX (R$)" hint=${!total && op.valorEstimado ? 'Vazio: o potencial usa a estimativa (' + U.brlK(op.valorEstimado) + ')' : null}><${Money} value=${(f.valores || {})[(f.linhas || [])[0] || 'nd']} onChange=${v => set('valores', { [(f.linhas || [])[0] || 'nd']: v })}/></${Field}>`
           : html`${(f.linhas || []).map(l => html`<${Field} key=${l} c="3" label=${'Valor ' + R.nomeLista(l) + ' (R$)'}><${Money} value=${(f.valores || {})[l]} onChange=${v => set('valores', { ...f.valores, [l]: v })}/></${Field}>`)}
             ${(f.valores || {}).nd ? html`<${Field} c="3" label="Valor não detalhado (R$)" hint="Veio do R17 só como total; distribua pelos tipos se quiser"><${Money} value=${f.valores.nd} onChange=${v => set('valores', { ...f.valores, nd: v })}/></${Field}>` : null}
             ${Object.keys(f.valores || {}).filter(k => k !== 'nd' && !(f.linhas || []).includes(k) && f.valores[k]).map(k => html`<${Field} key=${k} c="3" label=${'Valor ' + R.nomeLista(k) + ' (tipo desmarcado)'}><${Money} value=${f.valores[k]} onChange=${v => set('valores', { ...f.valores, [k]: v })}/></${Field}>`)}
             <${Field} c="3" label="Valor total da proposta"><div class="inp num" style=${{ background: 'var(--navy-softer)', fontWeight: 600 }}>${U.brl(total)}</div></${Field}>`}
         <${Field} c="3" label="Moeda"><${Sel} value=${f.moeda} onChange=${v => set('moeda', v)} options=${R.MOEDAS} vazio=${false}/></${Field}>
-        <${Field} c="3" label="Estimativa anterior (R$)" hint=${op.valorEstimado ? (R.faixaValor(op.valorEstimado) || {}).nome : R.nomeLista(f.faixaEstimadaId)}><${Money} value=${op.valorEstimado} onChange=${v => setO('valorEstimado', v)}/></${Field}>
-        <${Field} c="3" label="Data limite (cliente)" err=${err.dataLimite}><${Inp} type="date" value=${f.dataLimite} onChange=${v => set('dataLimite', v)}/></${Field}>
-        <${Field} c="3" label="Data de envio" err=${err.dataEnvio}><${Inp} type="date" value=${f.dataEnvio} onChange=${v => set('dataEnvio', v)} err=${err.dataEnvio}/></${Field}>
-        <${Field} c="3" label="Validade da proposta"><${Inp} type="date" value=${f.validadeProposta} onChange=${v => set('validadeProposta', v)}/></${Field}>
-        <${Field} c="3" label="Previsão de fechamento"><${Inp} type="date" value=${op.previsaoFechamento} onChange=${v => setO('previsaoFechamento', v)}/></${Field}>
         <${Field} c="12" label="Condições comerciais"><${Inp} value=${f.condicoesComerciais} onChange=${v => set('condicoesComerciais', v)} placeholder="Pagamento, frete, prazo de entrega…"/></${Field}>
+        <${Field} c="6" label="Proposta enviada (link do arquivo)"><${Inp} value=${f.linkProposta} onChange=${v => set('linkProposta', v)} placeholder="URL (SharePoint/OneDrive)"/></${Field}>
+        <${Field} c="6" label="Pasta na nuvem (link)"><${Inp} value=${f.linkPasta} onChange=${v => set('linkPasta', v)}/></${Field}>
       </div></div>
-      <div class="form-section"><h4>Acompanhamento</h4><div class="form-grid">
-        ${capex ? html`<${Field} c="4" label="Status da proposta" req err=${err.status} hint="Status comercial (o mesmo do R17)"><${Sel} value=${f.status} onChange=${v => set('status', v)} options=${R.lista('statusProposta').map(x => x.nome)} err=${err.status}/></${Field}>
-            <${Field} c="4" label="Status da atividade CAPEX" hint="Andamento da elaboração"><${Sel} value=${f.statusCapex} onChange=${v => set('statusCapex', v)} options=${R.lista('statusCapex').map(x => x.nome)}/></${Field}>`
-          : html`<${Field} c="4" label="Status da proposta" req err=${err.status}><${Sel} value=${f.status} onChange=${v => set('status', v)} options=${R.lista('statusProposta').map(x => x.nome)} err=${err.status}/></${Field}>
-            <${Field} c="4" label="Status da atividade (elaboração)"><${Sel} value=${f.statusElaboracao} onChange=${v => set('statusElaboracao', v)} options=${R.lista('statusElaboracao').map(x => x.nome)}/></${Field}>`}
+      <div class="form-section pf-sec pf-com"><h4><${Icon} n="user" s=${14}/>3. Acompanhamento comercial <span class="pf-tag com">preenchido pelo comercial</span></h4><div class="form-grid">
+        <${Field} c="4" label="Status da proposta" req err=${err.status} hint=${capex ? 'Status comercial' : null}><${Sel} value=${f.status} onChange=${v => set('status', v)} options=${R.lista('statusProposta').map(x => x.nome)} err=${err.status}/></${Field}>
+        ${!capex && html`<${Field} c="4" label="Segmento"><${Sel} value=${op.segmentoId} onChange=${v => setO('segmentoId', v)} options=${R.opts('segmento', op.segmentoId)} placeholder=${cli ? 'Do cliente: ' + R.nomeLista(cli.segmentoId) : 'Selecione…'}/></${Field}>
+          <${Field} c="4" label="Origem da oportunidade"><${Sel} value=${op.origemId} onChange=${v => setO('origemId', v)} options=${R.opts('origem', op.origemId)}/></${Field}>`}
+        <${Field} c="4" label="Previsão de fechamento"><${Inp} type="date" value=${op.previsaoFechamento} onChange=${v => setO('previsaoFechamento', v)}/></${Field}>
         <${Field} c="4" label="Etapa do funil"><${Sel} value=${op.etapaId} onChange=${v => setO('etapaId', v)} options=${etapas.map(e => ({ v: e.id, l: e.nome }))} vazio=${false}/></${Field}>
         <${Field} c="4" label="Probabilidade de fechamento (%)" hint=${'Padrão da etapa: ' + U.num((DB.get('listas', op.etapaId) || {}).prob) + '%'}><${Inp} type="number" min="0" max="100" value=${op.probabilidade} onChange=${v => setO('probabilidade', v)}/></${Field}>
         <${Field} c="4" label="Responsável pelo acompanhamento"><${Sel} value=${f.responsavelAcompId} onChange=${v => set('responsavelAcompId', v)} options=${R.optsUsuarios(f.responsavelAcompId)} placeholder="Mesmo do comercial"/></${Field}>
         <${Field} c="4" label="Última atualização"><div class="inp" style=${{ background: 'var(--navy-softer)' }}>${orig ? U.dataHora(orig.atualizadoEm) : 'automática'}</div></${Field}>
         <${Field} c="8" label="Próxima ação" hint="Cria um follow-up na Agenda"><${Inp} value=${prox.acao} onChange=${v => setProx(x => ({ ...x, acao: v }))} placeholder="ex.: Ligar para confirmar recebimento"/></${Field}>
         <${Field} c="4" label="Data da próxima ação" err=${err.prox}><${Inp} type="date" value=${prox.data} onChange=${v => setProx(x => ({ ...x, data: v }))}/></${Field}>
-        <${Field} c="6" label="Proposta enviada (link do arquivo)"><${Inp} value=${f.linkProposta} onChange=${v => set('linkProposta', v)} placeholder="URL (SharePoint/OneDrive)"/></${Field}>
-        <${Field} c="6" label="Pasta na nuvem (link)"><${Inp} value=${f.linkPasta} onChange=${v => set('linkPasta', v)}/></${Field}>
         <${Field} c="12" label="Observações"><${Txt} value=${f.observacoes} onChange=${v => set('observacoes', v)} rows=${2}/></${Field}>
       </div></div>
-      ${!capex && html`<div class="form-section"><h4>Resultado</h4><div class="form-grid">
+      ${!capex && html`<div class="form-section pf-sec pf-com"><h4><${Icon} n="check" s=${14}/>4. Resultado <span class="pf-tag com">quando a proposta for decidida</span></h4><div class="form-grid">
         <div class="field c12"><span><${Status} s=${resultado}/> <span class="small muted">definido pelo status da proposta</span></span></div>
         <${Field} c="3" label="Entrada do pedido" err=${err.dataPedido}><${Inp} type="date" value=${f.dataPedido} onChange=${v => set('dataPedido', v)}/></${Field}>
         <${Field} c="3" label="Valor fechado (R$)" hint="Se vazio, usa o valor proposto"><${Money} value=${f.valorFechado} onChange=${v => set('valorFechado', v)}/></${Field}>
@@ -321,11 +338,11 @@
         <${Field} c="3" label="Concorrentes"><${Inp} value=${op.concorrentes} onChange=${v => setO('concorrentes', v)}/></${Field}>
         ${(f.margemProposta !== null && f.margemMeta !== null && f.margemProposta !== undefined && f.margemProposta < f.margemMeta) && html`<${Field} c="12" label="Justificativa do desvio de margem"><${Inp} value=${f.justificativaMargem} onChange=${v => set('justificativaMargem', v)}/></${Field}>`}
       </div></div>`}
-      <div class="form-section"><h4>Vínculos</h4><div class="form-grid">
+      <div class="form-section pf-sec"><h4><${Icon} n="link" s=${14}/>5. Vínculos</h4><div class="form-grid">
         <${Field} c="4" label="Oportunidade (funil)"><${UI.Seg} value=${vinc} onChange=${setVinc} options=${[{ v: 'nova', l: orig && orig.oportunidadeId ? 'Manter atual' : 'Criar automaticamente' }, { v: 'existente', l: 'Vincular existente' }]}/></${Field}>
         ${vinc === 'existente' ? html`<${Field} c="8" label="Oportunidade do cliente" err=${err.oportunidadeId}><${Sel} value=${f.oportunidadeId} onChange=${v => { set('oportunidadeId', v); const o = DB.get('oportunidades', v); if (o) setOp(x => ({ ...x, etapaId: o.etapaId, probabilidade: o.probabilidade, origemId: o.origemId, segmentoId: o.segmentoId })); }} options=${oppsCli} placeholder=${oppsCli.length ? 'Selecione…' : 'Nenhuma oportunidade aberta'}/></${Field}>`
           : html`<div class="field c8 small muted" style=${{ justifyContent: 'flex-end' }}>${orig && orig.oportunidadeId ? 'Mantém a oportunidade vinculada: ' + ((DB.get('oportunidades', orig.oportunidadeId) || {}).titulo || '') : 'Uma oportunidade será criada no Funil de Vendas com os dados desta proposta (sem digitação dupla).'}</div>`}
-        <${Field} c="6" label="STO vinculada"><${Sel} value=${f.stoId} onChange=${v => set('stoId', v)} options=${stosCli} placeholder=${stosCli.length ? 'Nenhuma' : 'Nenhuma STO disponível para o cliente'}/></${Field}>
+        <${Field} c="6" label="STO de origem"><${Sel} value=${f.stoId} onChange=${v => set('stoId', v)} options=${stosCli} placeholder=${stosCli.length ? 'Nenhuma' : 'Nenhuma STO disponível para o cliente'} disabled=${travado}/></${Field}>
         ${!capex && html`<${Field} c="6" label="Demanda de contrato guarda-chuva"><${Sel} value=${f.contratoId} onChange=${v => set('contratoId', v)} options=${ctsCli} placeholder=${ctsCli.length ? 'Não é demanda de contrato' : 'Cliente sem contrato'}/></${Field}>`}
       </div></div>
     </${Modal}>`;
@@ -345,7 +362,7 @@
     const kv = (l, v) => html`<dt>${l}</dt><dd>${v === undefined || v === null || v === '' ? '—' : v}</dd>`;
     const gerarContrato = () => CRM.abrir('contrato', { inicial: { clienteId: p.clienteId, sedeId: p.sedeId, propostaOrigemId: p.id, numero: p.codigo, descricao: p.descricao, teto: R.valorAprovado(p), vendedorId: p.vendedorId, vigenciaInicio: p.dataPedido || U.hoje() } });
     return html`<${Modal} size="lg" icon=${capex ? 'trending' : 'file'} title=${'Proposta ' + (p.codigo || '')} sub=${R.nomeCliente(p.clienteId) + ' · ' + p.descricao} onClose=${onClose}
-      footer=${html`<${Btn} icon=${p.arquivada ? 'restore' : 'archive'} onClick=${() => CRM.acoesProposta.arquivar(p)}>${p.arquivada ? 'Restaurar' : 'Arquivar'}</${Btn}>${ehAdmin() && html`<${Btn} v="danger" icon="trash" onClick=${async () => { await CRM.acoesProposta.excluir(p); if (!DB.get('propostas', id)) onClose(); }}>Excluir</${Btn}>`}
+      footer=${html`<${Btn} icon=${p.arquivada ? 'restore' : 'archive'} onClick=${() => CRM.acoesProposta.arquivar(p)}>${p.arquivada ? 'Restaurar' : 'Arquivar'}</${Btn}><${Btn} v="danger" icon="trash" onClick=${async () => { await CRM.acoesProposta.excluir(p); if (!DB.get('propostas', id)) onClose(); }}>Excluir</${Btn}>
         <div class="spacer"></div>
         <${Btn} icon="calendar" onClick=${() => CRM.abrir('atividade', { inicial: { categoria: 'Follow-up', clienteId: p.clienteId, propostaId: p.id, oportunidadeId: p.oportunidadeId, responsavelId: p.responsavelAcompId || p.vendedorId, titulo: 'Follow-up proposta ' + p.codigo } })}>Registrar follow-up</${Btn}>
         ${!capex && R.resultado(p) === 'ganha' && !ctOrigem && html`<${Btn} icon="contract" onClick=${gerarContrato}>Gerar contrato</${Btn}>`}
@@ -361,9 +378,9 @@
           ${!capex && kv('Tipo', (p.linhas || []).map(R.nomeLista).join(', '))}${kv('Segmento', R.nomeLista(CRM.segmentoProposta(p)))}${kv('Origem', R.nomeLista(op.origemId))}${kv('Natureza', op.natureza)}${kv('Revisão', p.revisao)}
         </dl></${Card}>
         <${Card} title="Datas e valores"><dl class="kv">
-          ${kv('Entrada', U.data(p.dataEntrada))}${kv('Data limite', U.data(p.dataLimite))}${kv('Envio', U.data(p.dataEnvio))}${kv('Dias de elaboração', R.diasElaboracao(p))}${kv('Validade', U.data(p.validadeProposta))}
+          ${kv('Entrada', U.data(p.dataEntrada))}${kv('Data limite', U.data(p.dataLimite))}${kv('Envio', U.data(p.dataEnvio))}${kv('Dias de elaboração', R.diasElaboracao(p))}
           ${Object.keys(p.valores || {}).filter(k => p.valores[k]).map(k => k === 'nd' ? kv('Valor não detalhado', html`${U.brl(p.valores.nd)} <${CRM.SeloND}/>`) : kv('Valor ' + R.nomeLista(k), U.brl(p.valores[k])))}
-          ${kv('Estimativa anterior', op.valorEstimado ? U.brl(op.valorEstimado) : R.nomeLista(p.faixaEstimadaId))}${kv('Condições', p.condicoesComerciais)}
+          ${kv('Condições', p.condicoesComerciais)}
           ${!capex && kv('Entrada do pedido', U.data(p.dataPedido))}${!capex && R.resultado(p) === 'ganha' && kv('Valor fechado', U.brl(R.valorAprovado(p)))}${!capex && R.resultado(p) === 'perdida' && kv('Motivo da perda', R.nomeLista(p.motivoPerdaId))}
           ${(p.margemMeta || p.margemProposta || p.margemFechada) ? kv('Margens (meta/prop./fech.)', [p.margemMeta, p.margemProposta, p.margemFechada].map(x => x === null || x === undefined || x === '' ? '—' : x + '%').join(' / ')) : null}
         </dl></${Card}>

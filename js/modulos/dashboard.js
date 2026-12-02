@@ -66,6 +66,32 @@
   }
   CRM.registrosComerciais = montarRegistros;
 
+  /* ---------- Calibração da projeção pelo histórico ----------
+     P(ganhar | chegou ao estágio s) estimada no recorte mais específico com amostra suficiente:
+     1) estágio + segmento + unidade de negócio (tipo principal) → 2) estágio + segmento →
+     3) estágio + unidade de negócio → 4) estágio → 5) conversão global. Amostra mínima: 5 decididas. */
+  const MIN_AMOSTRA = 5;
+  const unidadeDe = r => (r.tipos && r.tipos[0]) || 'Não informado';
+  CRM.calibracaoHistorica = histRegs => {
+    const dec = histRegs.filter(r => r.sit === 'Ganha' || r.sit === 'Perdida');
+    const winHist = dec.length ? dec.filter(r => r.sit === 'Ganha').length / dec.length : 0;
+    const atingiu = (r, st) => r.estagio >= st || r.historico.some(h => h.estagio >= st);
+    const taxas = {};
+    const conta = (k, r) => { const t = taxas[k] || (taxas[k] = { n: 0, g: 0 }); t.n++; if (r.sit === 'Ganha') t.g++; };
+    dec.forEach(r => { for (let st = 1; st <= 7; st++) if (atingiu(r, st)) { conta('e' + st, r); conta('es' + st + '|' + r.segmento, r); conta('eu' + st + '|' + unidadeDe(r), r); conta('esu' + st + '|' + r.segmento + '|' + unidadeDe(r), r); } });
+    const taxa = k => { const t = taxas[k]; return t && t.n >= MIN_AMOSTRA ? { p: t.g / t.n, n: t.n } : null; };
+    const NIVEIS = ['Estágio + segmento + unid. de negócio', 'Estágio + segmento', 'Estágio + unid. de negócio', 'Estágio', 'Conversão global'];
+    const detalhe = r => {
+      const st = Math.min(Math.max(r.estagio || 1, 1), 7), sg = r.segmento, un = unidadeDe(r);
+      const c = [taxa('esu' + st + '|' + sg + '|' + un), taxa('es' + st + '|' + sg), taxa('eu' + st + '|' + un), taxa('e' + st)];
+      const i = c.findIndex(Boolean);
+      return i >= 0 ? { p: c[i].p, n: c[i].n, nivel: NIVEIS[i] } : { p: winHist, n: dec.length, nivel: NIVEIS[4] };
+    };
+    const pStage = {}, pAmostra = {};
+    for (let st = 1; st <= 7; st++) { const t = taxas['e' + st]; pAmostra[st] = t ? t.n : 0; pStage[st] = t && t.n >= MIN_AMOSTRA ? t.g / t.n : null; }
+    return { winHist, p: r => detalhe(r).p, detalhe, pStage, pAmostra, NIVEIS, unidadeDe };
+  };
+
   /* ---------- Componentes locais ---------- */
   const Kpi = ({ label, value, foot, cor, onClick, icon }) => html`<div class=${'card kpi dash-kpi' + (onClick ? ' click' : '')} onClick=${onClick} title=${onClick ? 'Clique para ver a lista' : ''}>
     <div class="lbl">${icon && html`<${Icon} n=${icon} s=${14}/>`}<span>${label}</span>${onClick && html`<span class="spacer"></span><${Icon} n="search" s=${12} c="var(--muted)"/>`}</div>
@@ -202,11 +228,12 @@
     // projeção calibrada pelo histórico (todos os anos)
     const histAll = regs.filter(r => !r.consulta && !r.capex && !r.sto);
     const ganhasAll = histAll.filter(r => r.sit === 'Ganha'), perdidasAll = histAll.filter(r => r.sit === 'Perdida');
-    const decAll = ganhasAll.concat(perdidasAll); const winHist = decAll.length ? ganhasAll.length / decAll.length : 0;
-    const atingiu = (r, s) => r.estagio >= s || r.historico.some(h => h.estagio >= s);
-    const pStage = {}, pAmostra = {};
-    for (let s = 1; s <= 7; s++) { const reached = decAll.filter(r => atingiu(r, s)); pAmostra[s] = reached.length; pStage[s] = reached.length >= 5 ? reached.filter(r => r.sit === 'Ganha').length / reached.length : null; }
-    const pHist = r => { const s = Math.min(Math.max(r.estagio || 1, 1), 7); return pStage[s] !== null ? pStage[s] : winHist; };
+    const cal = CRM.calibracaoHistorica(histAll);
+    const winHist = cal.winHist, pStage = cal.pStage, pAmostra = cal.pAmostra, pHist = cal.p;
+    // quebra da projeção por segmento e por unidade de negócio, e nível de calibração usado
+    const quebra = chave => Object.entries(U.groupBy(abertas, chave)).map(([k, l]) => ({ k, n: l.length, aberto: U.sum(l, r => r.valorFunil), proj: U.sum(l, r => r.valorFunil * pHist(r)) })).sort((x, y) => y.proj - x.proj);
+    const projSeg = quebra(r => r.segmento), projUn = quebra(cal.unidadeDe);
+    const niveis = cal.NIVEIS.map(nv => ({ nv, n: abertas.filter(r => cal.detalhe(r).nivel === nv).length })).filter(x => x.n);
     const projHist = U.sum(abertas, r => r.valorFunil * pHist(r));
     const expectedWins = abertas.reduce((a, r) => a + pHist(r), 0);
     const ticketHist = ganhasAll.length ? U.sum(ganhasAll, r => r.valConsolidado) / ganhasAll.length : 0;
@@ -219,12 +246,33 @@
     const convFaixa = faixasDef.map(([l, lo, hi]) => { const inR = r => r.valorFunil >= lo && r.valorFunil < hi; const g = ganhas.filter(inR).length, p = perdidas.filter(inR).length; return { l, lo, hi, g, p, wr: g + p ? g / (g + p) * 100 : null, n: g + p }; }).filter(x => x.n > 0);
     return { t, regs, base, scoped, consultas, convConsulta, capexList, abertas, ganhas, perdidas, pondFn, pond, bruto, mix, funil, grupoRank, winRate, fechadoConsolidado, fechadoProjetado,
       prioridade, resumoAlertas, cicloMedio, porResp, fechadoMes, mesOpps, motivos, perdaStatus, ticketGanho, statusCards, porTipo, porUF, porEmpresa, porAno, matriz, matrizTipos, tipoDe,
-      semIni, ativSemana, contr, aEnviar, projHist, expectedWins, ticketHist, projPond: pond, projVolume: expectedWins * ticketHist, projMeses, winHist, pStage, pAmostra, pHist,
+      semIni, ativSemana, contr, aEnviar, projHist, expectedWins, ticketHist, projPond: pond, projVolume: expectedWins * ticketHist, projMeses, winHist, pStage, pAmostra, pHist, cal, projSeg, projUn, niveis,
       ltv: clientesGanho.size ? fechadoConsolidado / clientesGanho.size : 0, nClientesGanho: clientesGanho.size, segUnid, convFaixa,
       temGuardaChuva: ganhas.some(r => r.guardaChuva) };
   }
 
   /* ================= ABAS ================= */
+  /* ---------- Funil de vendas (formato da planilha de referência) com filtro de segmento e tipo ----------
+     Frequência = propostas paradas em cada etapa; Acumulados = propostas que chegaram até a etapa ou além.
+     Por padrão conta TODAS as propostas do período (inclusive as perdidas, pela etapa em que pararam), como na planilha. */
+  function FunilDash({ d }) {
+    const F = UI.useFiltros({ seg: '', tipo: '', perdidas: true }, 'dashFunil2');
+    const { seg, tipo, perdidas } = F.f;
+    const filtra = r => (perdidas || r.sit !== 'Perdida') && (!seg || r.segmentoId === seg) && (!tipo || (r.p && (r.p.linhas || []).includes(tipo)));
+    const regs = d.scoped.filter(filtra);
+    const linhas = R.etapas().filter(e => e.ordem <= 8).map(e => { const l = regs.filter(r => r.estagio === e.ordem); return { id: e.ordem, nome: e.nome, freq: l.length, valor: U.sum(l, r => r.valorFunil) }; });
+    const rot = [seg && R.nomeLista(seg), tipo && R.nomeLista(tipo)].filter(Boolean).join(' · ');
+    return html`<${Card} title="Funil de vendas" sub=${'Acumulado: cada etapa soma as propostas que chegaram até ela ou além' + (perdidas ? ' · inclui perdidas, pela etapa em que pararam' : ' · sem perdidas') + ' · respeita o filtro de ano · clique para listar'}>
+      <div class="row mb dash-funil-f">
+        <${UI.Sel} value=${seg} onChange=${v => F.set('seg', v)} options=${R.opts('segmento')} placeholder="Todos os segmentos" style=${{ width: 200 }}/>
+        <${UI.Sel} value=${tipo} onChange=${v => F.set('tipo', v)} options=${R.opts('produto')} placeholder="Todos os tipos (unid. de negócio)" style=${{ width: 240 }}/>
+        <${UI.Check} checked=${perdidas} onChange=${v => F.set('perdidas', v)} label="Incluir perdidas"/>
+        ${(seg || tipo || !perdidas) && html`<${Btn} sm v="ghost" icon="x" onClick=${() => F.setF({ seg: '', tipo: '', perdidas: true })}>Limpar</${Btn}>`}
+      </div>
+      <${G.FunilAcumulado} linhas=${linhas} onClick=${x => drill(x.nome + ' (acumulado)' + (rot ? ' — ' + rot : ''), r => em(d.scoped).has(r.id) && filtra(r) && r.estagio >= x.id)}/>
+    </${Card}>`;
+  }
+
   function AbaGeral({ d }) {
     const clientes = R.reais('clientes').filter(c => R.doUsuario(c));
     const nSedes = R.reais('sedes').filter(s => clientes.some(c => c.id === s.clienteId)).length;
@@ -248,9 +296,14 @@
         <${Kpi} label="Consultas de preço" icon="file" cor="var(--muted)" value=${U.int(d.consultas.length)} foot=${d.convConsulta !== null ? d.convConsulta.toFixed(0) + '% viram efetiva' : 'fora do funil'} onClick=${() => drill('Consultas de preço', r => em(d.consultas).has(r.id), r => r.valorFunil, 'Estimado')}/>
         <${Kpi} label="Capex (prospecção futura)" icon="trending" cor="var(--orange)" value=${U.int(d.capexList.length)} foot=${U.brlK(U.sum(d.capexList, r => r.valorFunil)) + ' · detalhe no módulo CAPEX'} onClick=${() => drill('Capex — prospecção futura', r => em(d.capexList).has(r.id), r => r.valorFunil, 'Estimado')}/>
       </div>
+      <div class="mt"><${FunilDash} d=${d}/></div>
       <div class="grid g21 mt">
-        <${Card} title="Funil do pipeline" sub="Propostas não perdidas por etapa (largura = quantidade) · clique para listar">
-          <${G.Funil} data=${d.funil} onClick=${f => drill(f.nome + ' — em aberto', r => em(d.scoped).has(r.id) && r.estagio === f.id && r.sit !== 'Perdida')}/></${Card}>
+      <${Card} title="Top 10 oportunidades abertas" sub="Por valor estimado · clique para abrir" pad=${false} right=${html`<${Btn} sm v="ghost" icon="columns" onClick=${() => CRM.irPara('funil/kanban')}>Funil de vendas</${Btn}>`}>
+        <${UI.Table} rows=${top10} pageSize=${10} compact onRow=${abrirOp} cols=${[
+          { k: 'codigo', t: 'Código', nosort: true, r: r => html`<span class="num small muted">${r.codigo || '—'}</span>` },
+          { k: 'cli', t: 'Cliente / título', nosort: true, r: r => html`<div><b style=${{ fontWeight: 600 }}>${r.cliente}</b><div class="small muted ellipsis" style=${{ maxWidth: 300 }}>${r.titulo}</div></div>` },
+          { k: 'etapa', t: 'Etapa', nosort: true, r: r => html`<span class="small">${r.etapa}</span>` }, { k: 'prob', t: 'Prob.', al: 'r', nosort: true, r: r => r.prob + '%' }, { k: 'valor', t: 'Valor', al: 'r', nosort: true, r: r => html`<b class="num">${U.brl(r.valorFunil)}</b>` }]}/></${Card}>
+
         <${Card} title="Mix por segmento" sub="Pipeline ponderado por segmento · clique para listar">
           ${d.mix.length ? html`<div class="dash-mix">
             <${RC.ResponsiveContainer} width="100%" height=${170}><${RC.PieChart}><${RC.Pie} data=${d.mix} dataKey="valor" nameKey="nome" innerRadius="58%" outerRadius="92%" paddingAngle=${1} stroke="#fff" cursor="pointer" onClick=${x => { const m = x.payload || x; drill(m.nome + ' — abertas', r => em(d.abertas).has(r.id) && r.segmento === m.nome, d.pondFn, 'Ponderado'); }}>
@@ -259,12 +312,7 @@
               <span class="dot" style=${{ background: m.cor || G.CORES[i % G.CORES.length] }}></span><span class="ellipsis" style=${{ flex: 1 }}>${m.nome}</span><b class="num">${U.brlK(m.valor)}</b><span class="muted num" style=${{ width: 38, textAlign: 'right' }}>${d.pond ? Math.round(m.valor / d.pond * 100) : 0}%</span></div>`)}</div></div>`
           : html`<div class="small muted">Sem pipeline aberto no recorte.</div>`}</${Card}>
       </div>
-      <${Card} className="mt" title="Top 10 oportunidades abertas" sub="Por valor estimado · clique para abrir" pad=${false} right=${html`<${Btn} sm v="ghost" icon="columns" onClick=${() => CRM.irPara('funil/kanban')}>Funil de vendas</${Btn}>`}>
-        <${UI.Table} rows=${top10} pageSize=${10} compact onRow=${abrirOp} cols=${[
-          { k: 'codigo', t: 'Código', nosort: true, r: r => html`<span class="num small muted">${r.codigo || '—'}</span>` },
-          { k: 'cli', t: 'Cliente / título', nosort: true, r: r => html`<div><b style=${{ fontWeight: 600 }}>${r.cliente}</b><div class="small muted ellipsis" style=${{ maxWidth: 420 }}>${r.titulo}</div></div>` },
-          { k: 'etapa', t: 'Etapa', nosort: true, r: r => html`<span class="small">${r.etapa}</span>` }, { k: 'vend', t: 'Vendedor', nosort: true, r: r => html`<span class="small">${R.curtoUsuario(r.vendedorId)}</span>` },
-          { k: 'prob', t: 'Prob.', al: 'r', nosort: true, r: r => r.prob + '%' }, { k: 'valor', t: 'Valor', al: 'r', nosort: true, r: r => html`<b class="num">${U.brl(r.valorFunil)}</b>` }]}/></${Card}>
+
     </div>`;
   }
 
@@ -308,7 +356,7 @@
           </${RC.BarChart}></${RC.ResponsiveContainer}></${Card}>
       </div>
       <div class="grid g2 mt">
-        <${Card} title="Projeção de vendas (calibrada pelo histórico)" sub="Cada proposta aberta × conversão real da I9 TMG no estágio em que está (todo o histórico)">
+        <${Card} title="Projeção de vendas (calibrada pelo histórico)" sub="Cada proposta aberta × conversão real da I9 TMG no estágio em que está, ponderada por segmento e unidade de negócio (todo o histórico)">
           <div class="row" style=${{ alignItems: 'baseline', gap: 10 }}><b class="num" style=${{ fontSize: 26, color: 'var(--orange)' }}>${U.brlK(d.projHist)}</b><span class="small muted">projeção histórica · de ${U.brlK(d.bruto)} em aberto</span></div>
           <div class="small muted">≈ <b>${d.expectedWins.toFixed(1)}</b> fechamentos esperados · conversão histórica global <b>${(d.winHist * 100).toFixed(0)}%</b> · ticket médio <b class="num">${U.brlK(d.ticketHist)}</b></div>
           <div class="row mt" style=${{ gap: 6 }}>
@@ -317,9 +365,18 @@
             <${RC.ResponsiveContainer} width="100%" height=${140}><${RC.BarChart} data=${d.projMeses} margin=${{ top: 6, right: 6, left: 0, bottom: 0 }}><${RC.XAxis} dataKey="nome" ...${eixo}/><${RC.YAxis} ...${eixo} tickFormatter=${kfmt} width=${52}/><${RC.Tooltip} formatter=${v => U.brl(v)}/>
               <${RC.Bar} dataKey="v" name="Projeção" fill=${G.AZUL} radius=${[3, 3, 0, 0]} maxBarSize=${30} cursor="pointer" onClick=${x => { const k = (x.payload || x).k; drill('Previsão de fechamento ' + (x.payload || x).nome, r => em(d.abertas).has(r.id) && (r.previsaoFechamento || '').slice(0, 7) === k, r => r.valorFunil * d.pHist(r), 'Projeção'); }}/></${RC.BarChart}></${RC.ResponsiveContainer}>`
           : html`<div class="small muted mt">Preencha a "Previsão de fechamento" nas oportunidades para distribuir a projeção por mês. (${d.abertas.filter(r => !r.previsaoFechamento).length} sem previsão)</div>`}
-          <details class="mt small"><summary class="muted" style=${{ cursor: 'pointer' }}>Conversão histórica por estágio (base da projeção)</summary>
-            ${[1, 2, 3, 4, 5, 6].map(s => html`<div key=${s} class="row" style=${{ justifyContent: 'space-between' }}><span class="muted">${(R.etapas().find(e => e.ordem === s) || {}).nome}</span><span class="num">${d.pStage[s] !== null ? (d.pStage[s] * 100).toFixed(0) + '%' : 'amostra baixa → ' + (d.winHist * 100).toFixed(0) + '%'} <span class="muted">(n=${d.pAmostra[s]})</span></span></div>`)}
-            <div class="muted mt">Projeção = Σ (valor da proposta aberta × conversão histórica do estágio). Estágios com menos de 5 decididas usam a conversão global.</div></details>
+          <div class="grid g2 mt dash-proj-q">
+            <div><div class="section-title" style=${{ marginTop: 0 }}>Por segmento</div>
+              ${d.projSeg.slice(0, 8).map(x => html`<div key=${x.k} class="dash-bar click" onClick=${() => drill('Projeção — ' + x.k, r => em(d.abertas).has(r.id) && r.segmento === x.k, r => r.valorFunil * d.pHist(r), 'Projeção')}><span class="ellipsis" style=${{ flex: 1 }}>${x.k} <span class="muted">(${x.n})</span></span><b class="num">${U.brlK(x.proj)}</b><span class="muted num small" style=${{ width: 44, textAlign: 'right' }}>${x.aberto ? Math.round(x.proj / x.aberto * 100) : 0}%</span></div>`)}</div>
+            <div><div class="section-title" style=${{ marginTop: 0 }}>Por unidade de negócio</div>
+              ${d.projUn.slice(0, 8).map(x => html`<div key=${x.k} class="dash-bar click" onClick=${() => drill('Projeção — ' + x.k, r => em(d.abertas).has(r.id) && d.cal.unidadeDe(r) === x.k, r => r.valorFunil * d.pHist(r), 'Projeção')}><span class="ellipsis" style=${{ flex: 1 }}>${x.k} <span class="muted">(${x.n})</span></span><b class="num">${U.brlK(x.proj)}</b><span class="muted num small" style=${{ width: 44, textAlign: 'right' }}>${x.aberto ? Math.round(x.proj / x.aberto * 100) : 0}%</span></div>`)}</div>
+          </div>
+          <details class="mt small"><summary class="muted" style=${{ cursor: 'pointer' }}>Como a conversão foi calculada (base da projeção)</summary>
+            <div class="mt">Cada proposta aberta usa a conversão histórica do recorte mais específico que tenha ao menos ${MIN_AMOSTRA} propostas decididas:</div>
+            ${d.niveis.map(x => html`<div key=${x.nv} class="row" style=${{ justifyContent: 'space-between' }}><span class="muted">${x.nv}</span><span class="num">${x.n} proposta(s)</span></div>`)}
+            <div class="section-title">Conversão por estágio (todas as unidades)</div>
+            ${[1, 2, 3, 4, 5, 6].map(st => html`<div key=${st} class="row" style=${{ justifyContent: 'space-between' }}><span class="muted">${(R.etapas().find(e => e.ordem === st) || {}).nome}</span><span class="num">${d.pStage[st] !== null ? (d.pStage[st] * 100).toFixed(0) + '%' : 'amostra baixa → ' + (d.winHist * 100).toFixed(0) + '%'} <span class="muted">(n=${d.pAmostra[st]})</span></span></div>`)}
+            <div class="muted mt">Projeção = Σ (valor da proposta aberta × conversão histórica do seu estágio, segmento e unidade de negócio). A % ao lado de cada linha é a conversão média aplicada.</div></details>
         </${Card}>
         <${Card} title="Evolução mensal" sub=${'Linhas: fechado consolidado em ' + anoEv + ' e ' + (anoEv - 1) + ' (eixo esquerdo) · barras: valor proposto em ' + anoEv + ' (eixo direito)'}>
           <${RC.ResponsiveContainer} width="100%" height=${300}><${RC.ComposedChart} data=${evol} margin=${{ top: 6, right: 6, left: 0, bottom: 0 }}>

@@ -87,3 +87,11 @@ A estrutura já está normalizada, com IDs únicos e chaves estrangeiras, e pode
 - **Acompanhamento de proposta** (Propostas › Acompanhamento de proposta): nova tabela `acompanhamentos` `{ propostaId, descricao, responsavelId, dataLimite, concluida, dataConclusao }` (IndexedDB versão 2). Visões em tabela (agrupada por proposta) e calendário.
 - **Radar de prazos:** vermelho = não iniciado · amarelo = iniciado · azul = concluído/entregue · verde = vendido; tamanho da bolha = valor em R$.
 - **Contratos:** aba única, sem subpastas (indicadores gerais ficam no Dashboard).
+
+## Ajustes de 30/11/2026
+
+- **Funil de vendas acumulado:** `G.FunilAcumulado` mostra, por etapa, as propostas que chegaram até ela ou além (cálculo da planilha de referência), o valor acumulado e a % sobre a etapa anterior. Conta todas as propostas do período, inclusive as perdidas pela etapa em que pararam (opção para tirar). Filtros de segmento e tipo (unidade de negócio). Usado no Dashboard e em Funil › Indicadores.
+- **Projeção calibrada:** `CRM.calibracaoHistorica()` usa a conversão do recorte mais específico com ≥ 5 decididas: estágio + segmento + unidade de negócio → estágio + segmento → estágio + unidade → estágio → global.
+- **Exclusão de proposta:** liberada para todos, com confirmação (digitar EXCLUIR). Bloqueada se a proposta for origem de contrato; a STO de origem fica como "Cancelada" e os acompanhamentos são removidos.
+- **Formulário da proposta:** blocos por responsável (STO / orçamentista / comercial). A identificação vinda da STO fica bloqueada. Saíram "Estimativa anterior" e "Validade da proposta".
+- **STO:** saiu a marcação "consulta de preço"; fica só "Esta proposta é CAPEX".
