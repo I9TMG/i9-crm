@@ -545,8 +545,8 @@
         <${Kpi} label="Projeção pelo histórico" value=${U.brlK(projCal !== null ? projCal : pipe * winHist)} foot=${projCal !== null ? 'conversão por estágio, segmento e unid. de negócio' : 'conversão real 24 meses: ' + U.pct(winHist)}/>
         <${Kpi} label="Ganhas / perdidas" value=${ganhas.length + ' / ' + perdidas.length} small foot=${'taxa de ganho: ' + U.pct(U.div(ganhas.length, ganhas.length + perdidas.length))}/>
       </div>
-      <${Card} className="mt" title="Funil de vendas" sub="Frequência = oportunidades paradas na etapa · acumulados = chegaram até a etapa ou além · respeita os filtros (use Situação para tirar as perdidas) · clique nos números">
-        <${G.FunilTabela} linhas=${linhasFunil} onClick=${(x, modo) => CRM.abrir('funilLista', { titulo: x.nome + (modo === 'acum' ? ' (acumulado)' : ''), ids: todas.filter(o => modo === 'acum' ? R.ordemEtapa(o.etapaId) >= x.ordem : o.etapaId === x.id).map(o => o.id) })}/></${Card}>
+      <${Card} className="mt" title="Funil de vendas" sub="Acumulado: cada etapa soma as oportunidades que chegaram até ela ou além · respeita os filtros (use Situação para tirar as perdidas) · clique para listar">
+        <${G.FunilAcumulado} linhas=${linhasFunil} onClick=${x => CRM.abrir('funilLista', { titulo: x.nome + ' (acumulado)', ids: todas.filter(o => R.ordemEtapa(o.etapaId) >= x.ordem).map(o => o.id) })}/></${Card}>
       <div class="grid g2 mt">
         <${Card} title="Conversão entre etapas" sub="Oportunidades que alcançaram cada etapa (histórico de movimentação)" pad=${false}>
           <${Table} rows=${conv.map((c, i) => ({ ...c, id: i }))} pageSize=${20} cols=${[{ k: 'nome', t: 'Etapa', nosort: true }, { k: 'alcancaram', t: 'Alcançaram', al: 'r', nosort: true }, { k: 'conv', t: 'Conversão da etapa anterior', al: 'r', nosort: true, r: c => c.conv === null ? '—' : html`<div class="row" style=${{ justifyContent: 'flex-end', flexWrap: 'nowrap' }}><span class="num">${U.pct(c.conv)}</span><div style=${{ width: 80 }}><${UI.Bar} v=${c.conv}/></div></div>` }]}/></${Card}>

@@ -90,7 +90,7 @@ A estrutura já está normalizada, com IDs únicos e chaves estrangeiras, e pode
 
 ## Ajustes de 30/11/2026
 
-- **Funil de vendas (formato da planilha):** `G.FunilTabela` mostra frequência por etapa, preço por etapa, acumulados (chegaram até a etapa ou além), preço acumulado e % sobre a etapa anterior, mais o gráfico laranja sobre azul. Conta todas as propostas do período, inclusive as perdidas pela etapa em que pararam (opção para tirar). Filtros de segmento e tipo (unidade de negócio). Usado no Dashboard e em Funil › Indicadores.
+- **Funil de vendas acumulado:** `G.FunilAcumulado` mostra, por etapa, as propostas que chegaram até ela ou além (cálculo da planilha de referência), o valor acumulado e a % sobre a etapa anterior. Conta todas as propostas do período, inclusive as perdidas pela etapa em que pararam (opção para tirar). Filtros de segmento e tipo (unidade de negócio). Usado no Dashboard e em Funil › Indicadores.
 - **Projeção calibrada:** `CRM.calibracaoHistorica()` usa a conversão do recorte mais específico com ≥ 5 decididas: estágio + segmento + unidade de negócio → estágio + segmento → estágio + unidade → estágio → global.
 - **Exclusão de proposta:** liberada para todos, com confirmação (digitar EXCLUIR). Bloqueada se a proposta for origem de contrato; a STO de origem fica como "Cancelada" e os acompanhamentos são removidos.
 - **Formulário da proposta:** blocos por responsável (STO / orçamentista / comercial). A identificação vinda da STO fica bloqueada. Saíram "Estimativa anterior" e "Validade da proposta".

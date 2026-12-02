@@ -282,20 +282,15 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 12.8px; }
 @media (max-width: 1100px) { .g21, .g-cal { grid-template-columns: 1fr; } }
 details summary { cursor: pointer; }
 
-/* Funil de vendas no formato da planilha (G.FunilTabela) */
-.ft { display: grid; grid-template-columns: 1fr; gap: 16px; }
-.ft-tbl td, .ft-tbl th { white-space: nowrap; }
-.ft-graf { width: 100%; max-width: 980px; justify-self: center; }
-.ft-tbl th { background: var(--orange); color: #fff; text-transform: uppercase; font-size: 11px; }
-.ft-tbl th.r, .ft-tbl td.r { text-align: right; }
-.ft-tbl td { padding-top: 6px; padding-bottom: 6px; }
-.ft-tbl tfoot td { background: var(--orange); color: #fff; border-top: 0; }
-.ft-clk { cursor: pointer; text-decoration: underline dotted; }
-.ft-graf { background: var(--navy); border-radius: var(--radius); padding: 14px 16px 18px; color: #fff; }
-.ft-tit { text-align: center; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 10px; }
-.ft-lin { display: grid; grid-template-columns: 230px 1fr; align-items: center; min-height: 34px; }
-.ft-rot { text-align: right; padding-right: 10px; font-size: 12.5px; border-right: 1px solid rgba(255, 255, 255, .55); height: 100%; display: flex; align-items: center; justify-content: flex-end; }
-.ft-area { display: flex; justify-content: center; padding: 4px 8px; }
-.ft-barra { background: var(--orange); border: 1px solid #fff; color: #fff; font-size: 11.5px; font-weight: 600; text-align: center; padding: 5px 0; min-width: 28px; }
-.ft-barra.clk { cursor: pointer; } .ft-barra.clk:hover { filter: brightness(1.08); }
-@media (max-width: 640px) { .ft-lin { grid-template-columns: 120px 1fr; } }
+/* Funil de vendas acumulado (G.FunilAcumulado) */
+.fa { display: flex; flex-direction: column; gap: 4px; }
+.fa-lin { display: grid; grid-template-columns: 200px 1fr 110px 70px; align-items: center; gap: 10px; padding: 2px 4px; border-radius: 4px; }
+.fa-lin.clk { cursor: pointer; } .fa-lin.clk:hover { background: var(--navy-softer); }
+.fa-rot { font-size: 12.3px; color: var(--text-2); text-align: right; }
+.fa-area { display: flex; justify-content: center; }
+.fa-barra { color: #fff; font-size: 11.5px; font-weight: 600; text-align: center; padding: 5px 0; border-radius: 4px; min-width: 30px; }
+.fa-val { font-size: 12px; text-align: right; }
+.fa-pct { font-size: 12px; text-align: right; color: var(--muted); }
+.fa-leg { padding-top: 4px; border-top: 1px solid var(--line-2); margin-top: 4px; }
+.fa-leg .small { text-align: right; }
+@media (max-width: 640px) { .fa-lin { grid-template-columns: 110px 1fr 80px 48px; gap: 6px; } }

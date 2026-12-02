@@ -262,14 +262,14 @@
     const regs = d.scoped.filter(filtra);
     const linhas = R.etapas().filter(e => e.ordem <= 8).map(e => { const l = regs.filter(r => r.estagio === e.ordem); return { id: e.ordem, nome: e.nome, freq: l.length, valor: U.sum(l, r => r.valorFunil) }; });
     const rot = [seg && R.nomeLista(seg), tipo && R.nomeLista(tipo)].filter(Boolean).join(' · ');
-    return html`<${Card} title="Funil de vendas" sub=${'Frequência por etapa e acumulado (chegaram até a etapa ou além)' + (perdidas ? ' · inclui perdidas, pela etapa em que pararam' : ' · sem perdidas') + ' · respeita o filtro de ano · clique nos números para listar'}>
+    return html`<${Card} title="Funil de vendas" sub=${'Acumulado: cada etapa soma as propostas que chegaram até ela ou além' + (perdidas ? ' · inclui perdidas, pela etapa em que pararam' : ' · sem perdidas') + ' · respeita o filtro de ano · clique para listar'}>
       <div class="row mb dash-funil-f">
         <${UI.Sel} value=${seg} onChange=${v => F.set('seg', v)} options=${R.opts('segmento')} placeholder="Todos os segmentos" style=${{ width: 200 }}/>
         <${UI.Sel} value=${tipo} onChange=${v => F.set('tipo', v)} options=${R.opts('produto')} placeholder="Todos os tipos (unid. de negócio)" style=${{ width: 240 }}/>
         <${UI.Check} checked=${perdidas} onChange=${v => F.set('perdidas', v)} label="Incluir perdidas"/>
         ${(seg || tipo || !perdidas) && html`<${Btn} sm v="ghost" icon="x" onClick=${() => F.setF({ seg: '', tipo: '', perdidas: true })}>Limpar</${Btn}>`}
       </div>
-      <${G.FunilTabela} linhas=${linhas} titulo=${'Funil de vendas — propostas' + (rot ? ' · ' + rot : '')} onClick=${(x, modo) => drill(x.nome + (modo === 'acum' ? ' (acumulado)' : '') + (rot ? ' — ' + rot : ''), r => em(d.scoped).has(r.id) && filtra(r) && (modo === 'acum' ? r.estagio >= x.id : r.estagio === x.id))}/>
+      <${G.FunilAcumulado} linhas=${linhas} onClick=${x => drill(x.nome + ' (acumulado)' + (rot ? ' — ' + rot : ''), r => em(d.scoped).has(r.id) && filtra(r) && r.estagio >= x.id)}/>
     </${Card}>`;
   }
 

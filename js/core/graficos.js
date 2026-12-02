@@ -69,35 +69,25 @@
         ${d.length > 9 && html`<div class="small muted">+ ${d.length - 9} outros</div>`}</div></div>`;
   };
 
-  /** Funil de vendas no formato da planilha de referência: tabela (frequência, preço por etapa,
-      acumulados, preço acumulado, % sobre a etapa anterior) + gráfico de barras centralizadas pelo acumulado.
-      linhas: [{ id, nome, freq, valor }] na ordem das etapas. onClick(linha, 'etapa' | 'acum'). */
-  G.FunilTabela = ({ linhas, onClick, titulo = 'Funil de vendas — propostas' }) => {
-    const n = linhas.length;
+  /** Funil de vendas acumulado (cálculo da planilha de referência): cada etapa mostra quantas propostas
+      chegaram até ela ou além, o valor acumulado e a % sobre a etapa anterior.
+      linhas: [{ id, nome, freq, valor }] na ordem das etapas (freq = paradas na etapa). onClick(linha). */
+  G.FunilAcumulado = ({ linhas, onClick }) => {
     const acum = linhas.map((_, i) => linhas.slice(i).reduce((a, l) => a + l.freq, 0));
     const vAcum = linhas.map((_, i) => linhas.slice(i).reduce((a, l) => a + U.num(l.valor), 0));
     const mx = Math.max(1, acum[0] || 0);
-    const pct = i => i === 0 ? '' : acum[i - 1] ? U.pct(acum[i] / acum[i - 1], 0) : '0%';
-    const tot = acum[0] || 0;
-    const clic = (l, modo) => onClick && onClick(l, modo);
-    return html`<div class="ft">
-      <div class="tbl-wrap"><table class="tbl ft-tbl">
-        <thead><tr><th>Descrição</th><th class="r">Frequência</th><th class="r">Preço por etapa</th><th class="r">Acumulados</th><th class="r">Preço acumulado</th><th class="r">% comparativo etapa anterior</th></tr></thead>
-        <tbody>${linhas.map((l, i) => html`<tr key=${l.id || i}>
-          <td>${l.nome}</td>
-          <td class=${'r num' + (onClick && l.freq ? ' ft-clk' : '')} onClick=${() => l.freq && clic(l, 'etapa')}>${U.int(l.freq)}</td>
-          <td class="r num">${l.valor ? U.brl(l.valor) : html`<span class="muted">R$ -</span>`}</td>
-          <td class=${'r num strong' + (onClick && acum[i] ? ' ft-clk' : '')} onClick=${() => acum[i] && clic(l, 'acum')}>${U.int(acum[i])}</td>
-          <td class="r num">${vAcum[i] ? U.brl(vAcum[i]) : html`<span class="muted">R$ -</span>`}</td>
-          <td class="r num">${pct(i)}</td></tr>`)}</tbody>
-        <tfoot><tr><td class="strong">Totais</td><td class="r num strong">${U.int(tot)}</td><td class="r num strong">${U.brl(vAcum[0] || 0)}</td><td colspan="3"></td></tr></tfoot>
-      </table></div>
-      <div class="ft-graf"><div class="ft-tit">${titulo}</div>
-        ${linhas.map((l, i) => html`<div key=${l.id || i} class="ft-lin">
-          <div class="ft-rot">${l.nome}</div>
-          <div class="ft-area">${acum[i] > 0 && html`<div class=${'ft-barra' + (onClick ? ' clk' : '')} style=${{ width: Math.max(4, acum[i] / mx * 100) + '%' }} title=${l.nome + ': ' + acum[i] + ' acumuladas · ' + U.brl(vAcum[i])} onClick=${() => clic(l, 'acum')}>${U.int(acum[i])}</div>`}</div></div>`)}
-      </div></div>`;
+    if (!acum[0]) return html`<div class="empty small">Sem propostas no filtro selecionado.</div>`;
+    return html`<div class="fa">${linhas.map((l, i) => html`<div key=${l.id || i} class=${'fa-lin' + (onClick && acum[i] ? ' clk' : '')} onClick=${() => onClick && acum[i] && onClick(l)}
+        title=${l.nome + ': ' + acum[i] + ' acumuladas (' + l.freq + ' paradas nesta etapa) · ' + U.brl(vAcum[i])}>
+      <div class="fa-rot ellipsis">${l.nome}</div>
+      <div class="fa-area">${acum[i] > 0 && html`<div class="fa-barra" style=${{ width: Math.max(3, acum[i] / mx * 100) + '%', background: i < 6 ? NAVY_GRAD(i) : G.VERDE }}>${U.int(acum[i])}</div>`}</div>
+      <div class="fa-val num">${U.brlK(vAcum[i])}</div>
+      <div class="fa-pct num">${i === 0 ? '' : acum[i - 1] ? U.pct(acum[i] / acum[i - 1], 0) : '0%'}</div>
+    </div>`)}
+      <div class="fa-lin fa-leg"><div></div><div class="small muted" style=${{ textAlign: 'center' }}>propostas acumuladas (chegaram até a etapa ou além)</div><div class="small muted">valor acum.</div><div class="small muted">vs anterior</div></div>
+    </div>`;
   };
+  const NAVY_GRAD = i => ['#013D59', '#0B4A68', '#1B5674', '#2E6683', '#3F7591', '#5E93AE'][i] || G.NAVY;
 
   /** Funil horizontal (barras centralizadas proporcionais). data: [{nome, qtd, valor}] */
   G.Funil = ({ data, onClick }) => {
